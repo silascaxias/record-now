@@ -14,7 +14,9 @@ certificados, credenciais ou identidade do aplicativo analisado.
   notificação.
 - Botão flutuante opcional, quando a permissão de sobreposição é concedida. O Android não permite
   excluir uma janela da gravação de tela cheia, então esse botão **aparece no vídeo**.
-- Galeria local para reproduzir, compartilhar e apagar gravações.
+- Galeria local com miniaturas, busca e ordenação, para reproduzir, compartilhar e apagar gravações.
+- Contagem regressiva opcional (3 ou 5 segundos) antes de começar; ela não entra no vídeo.
+- Configurações: pasta das gravações, lembrar as últimas escolhas e tema (sistema, claro ou escuro).
 
 ## Compilar
 
@@ -40,11 +42,18 @@ dependências manual. Pacotes em `com.silas.screenrecorder`:
 | --- | --- |
 | `recording/` | Núcleo de gravação sem UI: `RecorderEngine` (orquestra), `VideoEncoder`, `AudioCapture`, `MuxerSink`, `PauseClock`, `CaptureSizeCalculator` e as configurações `VideoQuality`/`AudioMode`. |
 | `service/` | `ScreenRecordService` (foreground service), notificação, botão flutuante e `RecordingStateHolder`, o `StateFlow` com o estado da gravação lido pela UI. |
-| `data/` | `RecordingsRepository` (listar, apagar, nomear arquivos), `RecordingProvider` (ContentProvider somente leitura) e a validação de caminhos. |
+| `data/` | `RecordingsRepository` guarda e lista as gravações na pasta atual por meio de um `RecordingStore`: `AppFolderStore` (pasta do app, o padrão) ou `TreeFolderStore` (pasta escolhida pelo seletor do sistema). Se a pasta escolhida falhar, a gravação fica na pasta do app. `SettingsRepository` guarda as configurações em DataStore. `RecordingProvider` serve só a pasta do app. |
 | `ui/home`, `ui/gallery` | Telas Compose com seus `ViewModel`s. `RecordingStarter` cuida de permissões e do consentimento de captura. |
 
 O motor de gravação roda o loop de codificação em uma `suspend fun` (`RecorderEngine.encode`)
 em uma thread dedicada; o serviço é dono do escopo de coroutines e o cancela em `onDestroy`.
+
+## Pasta das gravações
+
+Por padrão as gravações ficam na pasta do app (`Android/data/…/files/Movies/Recordings`). Em
+Configurações dá para escolher outra pasta do armazenamento do aparelho ou de um cartão SD. A
+gravação é escrita primeiro num arquivo local e copiada para a pasta escolhida quando termina.
+Pastas em nuvem (como o Google Drive) não funcionam, e as gravações antigas ficam na pasta anterior.
 
 ## Limites
 

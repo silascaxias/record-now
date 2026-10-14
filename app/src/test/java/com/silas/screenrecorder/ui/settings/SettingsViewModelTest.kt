@@ -63,6 +63,32 @@ class SettingsViewModelTest {
     }
 
     @Test
+    fun `a chosen folder is stored and shown`() = runTest(mainRule.dispatcher) {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitItem()
+
+            viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
+
+            assertEquals("content://com.android.externalstorage.documents/tree/primary%3AMovies", awaitItem().recordingsFolder)
+        }
+    }
+
+    @Test
+    fun `going back to the default folder clears the choice`() = runTest(mainRule.dispatcher) {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
+            awaitItem()
+
+            viewModel.onFolderChange(null)
+
+            assertEquals(null, awaitItem().recordingsFolder)
+        }
+    }
+
+    @Test
     fun `one change does not undo another`() = runTest(mainRule.dispatcher) {
         val viewModel = viewModel()
         viewModel.uiState.test {

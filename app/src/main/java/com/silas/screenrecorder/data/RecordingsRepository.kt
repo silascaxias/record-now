@@ -65,7 +65,11 @@ class RecordingsRepository(
             return RecordingsRepository(currentStore = { store }, fallbackStore = store)
         }
 
-        fun create(context: Context): RecordingsRepository =
-            forFolder(AppFolderStore.defaultDirectory(context))
+        /** Follows the folder chosen in the settings, falling back to the app folder. */
+        fun create(context: Context): RecordingsRepository {
+            val appContext = context.applicationContext
+            val stores = RecordingStores(appContext, SettingsRepository.create(appContext))
+            return RecordingsRepository(currentStore = { stores.current() }, fallbackStore = stores.default)
+        }
     }
 }

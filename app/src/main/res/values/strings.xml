@@ -45,6 +45,16 @@
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
     <string name="settings_subtitle">Ajuste o app do seu jeito.</string>
+    <string name="settings_folder_title">Pasta das gravações</string>
+    <string name="settings_folder_default">Pasta padrão do app</string>
+    <string name="settings_folder_choose">Escolher pasta</string>
+    <string name="settings_folder_reset">Usar a pasta padrão</string>
+    <string name="settings_folder_note">As gravações já feitas ficam na pasta anterior. Funcionam pastas do armazenamento do aparelho ou do cartão SD; pastas em nuvem, como o Google Drive, não.</string>
+    <string name="settings_folder_unsupported">Escolha uma pasta do armazenamento do aparelho ou do cartão SD.</string>
+    <string name="settings_folder_not_writable">Não é possível gravar nessa pasta. Escolha outra.</string>
+    <string name="settings_folder_internal">Armazenamento interno</string>
+    <string name="settings_folder_card">Cartão SD</string>
+    <string name="settings_folder_path">%1$s › %2$s</string>
     <string name="settings_section_recording">Gravação</string>
     <string name="settings_remember">Lembrar minhas escolhas</string>
     <string name="settings_remember_description">Qualidade, áudio e tela limpa voltam como você deixou.</string>

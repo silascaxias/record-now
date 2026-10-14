@@ -11,11 +11,13 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.AppSettings
 import com.silas.screenrecorder.data.ThemeMode
+import com.silas.screenrecorder.data.TreeFolders
 import com.silas.screenrecorder.ui.components.AppCard
 import com.silas.screenrecorder.ui.components.RadioRow
 import com.silas.screenrecorder.ui.components.SectionHeader
@@ -38,6 +41,8 @@ fun SettingsScreen(
     onRememberChoicesChange: (Boolean) -> Unit,
     onCountdownChange: (Int) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onChooseFolder: () -> Unit,
+    onResetFolder: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -51,6 +56,7 @@ fun SettingsScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                FolderSection(settings.recordingsFolder, onChooseFolder, onResetFolder)
                 RecordingSection(settings, onRememberChoicesChange, onCountdownChange)
                 AppearanceSection(settings.themeMode, onThemeModeChange)
                 AboutSection(appVersion)
@@ -84,6 +90,41 @@ private fun SettingsTopBar(onBack: () -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun FolderSection(folder: String?, onChooseFolder: () -> Unit, onResetFolder: () -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(
+                iconRes = R.drawable.ic_folder,
+                title = stringResource(R.string.settings_folder_title),
+                subtitle = folderLabel(folder),
+            )
+            Text(
+                text = stringResource(R.string.settings_folder_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = onChooseFolder, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_folder_choose))
+            }
+            if (folder != null) {
+                TextButton(onClick = onResetFolder, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_folder_reset))
+                }
+            }
+        }
+    }
+}
+
+/** "Pasta padrão do app", or "Armazenamento interno › Movies/RecordNow" for a chosen folder. */
+@Composable
+private fun folderLabel(folder: String?): String {
+    if (folder == null) return stringResource(R.string.settings_folder_default)
+    val location = TreeFolders.location(folder) ?: return folder
+    val volume = stringResource(if (location.isInternal) R.string.settings_folder_internal else R.string.settings_folder_card)
+    return if (location.path.isEmpty()) volume else stringResource(R.string.settings_folder_path, volume, location.path)
 }
 
 @Composable

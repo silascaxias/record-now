@@ -21,6 +21,9 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun onCountdownChange(seconds: Int) = change { it.copy(countdownSeconds = seconds) }
 
+    /** A tree URI as text, or null to go back to the default folder. */
+    fun onFolderChange(folder: String?) = change { it.copy(recordingsFolder = folder) }
+
     private fun change(transform: (AppSettings) -> AppSettings) {
         viewModelScope.launch { repository.update(transform) }
     }

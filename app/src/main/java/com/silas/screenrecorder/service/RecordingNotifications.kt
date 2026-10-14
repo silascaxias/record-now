@@ -40,7 +40,7 @@ internal class RecordingNotifications(private val context: Context) {
         manager.notify(
             NOTIFICATION_ID,
             builder
-                .setSmallIcon(R.drawable.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(context.getString(R.string.notification_title_saving))
                 .setContentText(context.getString(R.string.notification_text_saving))
                 .setOngoing(true)
@@ -61,7 +61,7 @@ internal class RecordingNotifications(private val context: Context) {
             Notification.Builder(context)
         }
         return builder
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notification_title_countdown, remaining))
             .setContentText(context.getString(R.string.notification_text_countdown))
             .setOngoing(true)
@@ -89,7 +89,7 @@ internal class RecordingNotifications(private val context: Context) {
             Notification.Builder(context)
         }
         return builder
-            .setSmallIcon(R.drawable.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
                 context.getString(if (paused) R.string.notification_title_paused else R.string.notification_title_recording),
             )

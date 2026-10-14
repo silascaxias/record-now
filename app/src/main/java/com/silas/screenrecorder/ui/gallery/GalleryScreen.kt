@@ -2,53 +2,92 @@ package com.silas.screenrecorder.ui.gallery
 
 import android.text.format.Formatter
 import android.widget.Toast
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ListItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.Recording
+import com.silas.screenrecorder.data.RecordingPreview
+import com.silas.screenrecorder.ui.components.AppCard
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
 fun GalleryScreen(
     state: GalleryUiState,
+    loadPreview: suspend (Recording) -> RecordingPreview,
     onResume: () -> Unit,
     onPlay: (Recording) -> Unit,
     onShare: (Recording) -> Unit,
     onDelete: (Recording) -> Unit,
     onDeleteFailureShown: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSortChange: (RecordingSort) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    // Names, not Recording objects, so the open dialog survives a configuration change.
-    var actionsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    // The name, not the Recording, so the open dialog survives a configuration change.
     var confirmDeleteFor by rememberSaveable { mutableStateOf<String?>(null) }
+    var searching by rememberSaveable { mutableStateOf(state.query.isNotEmpty()) }
 
     LifecycleResumeEffect(Unit) {
         onResume()
@@ -61,60 +100,53 @@ fun GalleryScreen(
         }
     }
 
-    Scaffold(modifier = modifier) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.gallery_title),
-                style = MaterialTheme.typography.headlineMedium,
+    Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+            GalleryTopBar(
+                searching = searching,
+                query = state.query,
+                sort = state.sort,
+                onBack = {
+                    if (searching) {
+                        searching = false
+                        onQueryChange("")
+                    } else {
+                        onBack()
+                    }
+                },
+                onSearch = { searching = true },
+                onQueryChange = onQueryChange,
+                onSortChange = onSortChange,
             )
-            if (!state.isLoading && state.recordings.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.gallery_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(vertical = 16.dp),
-                )
-            }
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(state.recordings, key = { it.name }) { recording ->
-                    ListItem(
-                        headlineContent = { Text(recording.name) },
-                        supportingContent = { Text(recording.details()) },
-                        modifier = Modifier
-                            .heightIn(min = 56.dp)
-                            .clickable { actionsFor = recording.name },
-                    )
-                }
-            }
-            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.gallery_back))
-            }
-        }
-    }
-
-    state.recordings.firstOrNull { it.name == actionsFor }?.let { recording ->
-        AlertDialog(
-            onDismissRequest = { actionsFor = null },
-            title = { Text(recording.name) },
-            text = {
-                Column {
-                    DialogAction(R.string.gallery_play) { actionsFor = null; onPlay(recording) }
-                    DialogAction(R.string.gallery_share) { actionsFor = null; onShare(recording) }
-                    DialogAction(R.string.gallery_delete) {
-                        actionsFor = null
-                        confirmDeleteFor = recording.name
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (!state.isLoading && state.recordings.isEmpty()) {
+                    item {
+                        Text(
+                            text = stringResource(if (state.totalCount == 0) R.string.gallery_empty else R.string.gallery_no_results),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 16.dp),
+                        )
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { actionsFor = null }) { Text(stringResource(R.string.gallery_cancel)) }
-            },
-        )
+                items(state.recordings, key = { it.name }) { recording ->
+                    RecordingCard(
+                        recording = recording,
+                        loadPreview = loadPreview,
+                        onPlay = { onPlay(recording) },
+                        onShare = { onShare(recording) },
+                        onDelete = { confirmDeleteFor = recording.name },
+                    )
+                }
+                if (state.totalCount > 0) {
+                    item { StorageFooter(state) }
+                }
+            }
+        }
     }
 
     state.recordings.firstOrNull { it.name == confirmDeleteFor }?.let { recording ->
@@ -135,15 +167,289 @@ fun GalleryScreen(
 }
 
 @Composable
-private fun DialogAction(labelRes: Int, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(text = stringResource(labelRes), modifier = Modifier.fillMaxWidth())
+private fun GalleryTopBar(
+    searching: Boolean,
+    query: String,
+    sort: RecordingSort,
+    onBack: () -> Unit,
+    onSearch: () -> Unit,
+    onQueryChange: (String) -> Unit,
+    onSortChange: (RecordingSort) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(if (searching) R.string.gallery_search_close else R.string.gallery_back),
+            )
+        }
+        if (searching) {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { focus.requestFocus() }
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                shape = RoundedCornerShape(28.dp),
+                placeholder = { Text(stringResource(R.string.gallery_search_hint)) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { onQueryChange("") }) {
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.gallery_search_clear))
+                        }
+                    }
+                },
+                modifier = Modifier.weight(1f).focusRequester(focus),
+            )
+        } else {
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                Text(
+                    text = stringResource(R.string.gallery_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = stringResource(R.string.gallery_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onSearch) {
+                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.gallery_search))
+            }
+        }
+        SortMenu(sort = sort, onSortChange = onSortChange)
     }
 }
 
 @Composable
-private fun Recording.details(): String {
-    val context = LocalContext.current
-    val date = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(lastModified))
-    return stringResource(R.string.gallery_item_details, date, Formatter.formatShortFileSize(context, sizeBytes))
+private fun SortMenu(sort: RecordingSort, onSortChange: (RecordingSort) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.gallery_more))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            for (option in RecordingSort.entries) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(option.labelRes())) },
+                    leadingIcon = {
+                        if (option == sort) {
+                            Icon(Icons.Filled.Check, contentDescription = null)
+                        } else {
+                            Spacer(Modifier.size(24.dp))
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onSortChange(option)
+                    },
+                )
+            }
+        }
+    }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RecordingCard(
+    recording: Recording,
+    loadPreview: suspend (Recording) -> RecordingPreview,
+    onPlay: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val context = LocalContext.current
+    val metadata = recording.metadata
+    AppCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, onClick = onPlay) {
+        Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Thumbnail(recording, loadPreview)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Text(
+                        text = recording.name.breakableAfterUnderscores(),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(top = 2.dp),
+                    )
+                    ItemMenu(onPlay = onPlay, onShare = onShare, onDelete = onDelete)
+                }
+                Text(
+                    text = recording.dateAndTime(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (metadata != null) {
+                        MetaItem(R.drawable.ic_monitor, stringResource(metadata.quality.galleryLabelRes()))
+                        MetaItem(metadata.audioMode.galleryIconRes(), stringResource(metadata.audioMode.galleryLabelRes()))
+                    }
+                    Text(
+                        text = Formatter.formatShortFileSize(context, recording.sizeBytes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Thumbnail(recording: Recording, loadPreview: suspend (Recording) -> RecordingPreview) {
+    val preview by produceState<RecordingPreview?>(null, recording.name, recording.lastModified, recording.sizeBytes) {
+        value = loadPreview(recording)
+    }
+    Box(
+        modifier = Modifier
+            .size(width = 96.dp, height = 72.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        contentAlignment = Alignment.Center,
+    ) {
+        val bitmap = preview?.thumbnail
+        if (bitmap != null) {
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_video_library),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+        val duration = preview?.durationMillis ?: 0L
+        if (duration > 0) {
+            Text(
+                text = formatDuration(duration),
+                style = MaterialTheme.typography.labelMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.65f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MetaItem(iconRes: Int, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ItemMenu(onPlay: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.size(32.dp)) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.gallery_more))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.gallery_play)) },
+                onClick = { expanded = false; onPlay() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.gallery_share)) },
+                onClick = { expanded = false; onShare() },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.gallery_delete)) },
+                onClick = { expanded = false; onDelete() },
+            )
+        }
+    }
+}
+
+@Composable
+private fun StorageFooter(state: GalleryUiState) {
+    val context = LocalContext.current
+    val storage = state.storage
+    AppCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_storage),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = pluralStringResource(R.plurals.gallery_count, state.totalCount, state.totalCount),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = stringResource(R.string.gallery_storage_used, Formatter.formatFileSize(context, state.totalBytes)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (storage != null && storage.totalBytes > 0) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LinearProgressIndicator(
+                        progress = { (state.totalBytes.toFloat() / storage.totalBytes).coerceIn(0f, 1f) },
+                        modifier = Modifier.width(112.dp),
+                        trackColor = MaterialTheme.colorScheme.outlineVariant,
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.gallery_storage_free,
+                            Formatter.formatFileSize(context, storage.freeBytes),
+                            Formatter.formatFileSize(context, storage.totalBytes),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Recording.dateAndTime(): String {
+    val date = Date(lastModified)
+    return stringResource(
+        R.string.gallery_item_date,
+        DateFormat.getDateInstance(DateFormat.MEDIUM).format(date),
+        DateFormat.getTimeInstance(DateFormat.SHORT).format(date),
+    )
+}
+
+/** Lets a long file name wrap after an underscore instead of in the middle of a word. */
+private fun String.breakableAfterUnderscores(): String = replace("_", "_\u200B")

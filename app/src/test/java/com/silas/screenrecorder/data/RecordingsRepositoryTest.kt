@@ -1,10 +1,13 @@
 package com.silas.screenrecorder.data
 
+import com.silas.screenrecorder.recording.AudioMode
+import com.silas.screenrecorder.recording.VideoQuality
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -88,6 +91,49 @@ class RecordingsRepositoryTest {
 
         assertEquals(directory, output.parentFile)
         assertTrue(directory.isDirectory)
-        assertEquals("gravacao_20261014_090507.mp4", output.name)
+        assertEquals("Gravação_2026-10-14_09-05-07.mp4", output.name)
+    }
+
+    @Test
+    fun `metadata written for a recording is listed with it`() = runTest {
+        val file = video("clip.mp4", modified = 1_000_000)
+        val metadata = RecordingMetadata(VideoQuality.P1080, AudioMode.DEVICE)
+
+        repository.writeMetadata(file, metadata)
+
+        assertEquals(metadata, repository.list().single().metadata)
+    }
+
+    @Test
+    fun `a recording without metadata lists none`() = runTest {
+        video("clip.mp4", modified = 1_000_000)
+
+        assertNull(repository.list().single().metadata)
+    }
+
+    @Test
+    fun `a damaged metadata file is ignored instead of failing the listing`() = runTest {
+        val file = video("clip.mp4", modified = 1_000_000)
+        RecordingMetadata.fileFor(file).writeText("quality=???")
+
+        assertNull(repository.list().single().metadata)
+    }
+
+    @Test
+    fun `the metadata file is not listed as a recording`() = runTest {
+        val file = video("clip.mp4", modified = 1_000_000)
+        repository.writeMetadata(file, RecordingMetadata(VideoQuality.P720, AudioMode.NONE))
+
+        assertEquals(listOf("clip.mp4"), repository.list().map { it.name })
+    }
+
+    @Test
+    fun `deleting a recording also deletes its metadata`() = runTest {
+        val file = video("clip.mp4", modified = 1_000_000)
+        repository.writeMetadata(file, RecordingMetadata(VideoQuality.P720, AudioMode.MIC))
+
+        repository.delete(repository.list().single())
+
+        assertFalse(RecordingMetadata.fileFor(file).exists())
     }
 }

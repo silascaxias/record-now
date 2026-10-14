@@ -12,6 +12,7 @@ import android.util.DisplayMetrics
 import android.view.WindowManager
 import android.widget.Toast
 import com.silas.screenrecorder.R
+import com.silas.screenrecorder.data.RecordingMetadata
 import com.silas.screenrecorder.data.RecordingsRepository
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.CaptureSizeCalculator
@@ -83,6 +84,7 @@ class ScreenRecordService : Service() {
         )
         try {
             recorder.start()
+            recordings.writeMetadata(output, RecordingMetadata(quality, audioMode))
             engine = recorder
             RecordingStateHolder.update(RecordingState.Recording)
             if (intent.getBooleanExtra(EXTRA_OVERLAY, false) && Settings.canDrawOverlays(this)) {
@@ -99,7 +101,7 @@ class ScreenRecordService : Service() {
             engine = null
             overlay?.hide()
             overlay = null
-            output.delete()
+            discard(output)
             failStart(getString(R.string.toast_start_failed, error.userMessage(this)))
         }
     }
@@ -153,7 +155,7 @@ class ScreenRecordService : Service() {
         overlay?.hide()
         overlay = null
         val message = if (error != null || !output.exists() || output.length() == 0L) {
-            output.delete()
+            discard(output)
             if (error == null) {
                 getString(R.string.toast_recording_failed)
             } else {
@@ -165,6 +167,12 @@ class ScreenRecordService : Service() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         removeForeground()
         stopSelf()
+    }
+
+    /** Removes a failed recording together with its metadata. */
+    private fun discard(output: File) {
+        output.delete()
+        RecordingMetadata.fileFor(output).delete()
     }
 
     @Suppress("DEPRECATION")

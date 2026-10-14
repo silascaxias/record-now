@@ -1,35 +1,52 @@
 package com.silas.screenrecorder.ui.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
+import com.silas.screenrecorder.ui.components.AppCard
 
 @Composable
 fun HomeScreen(
@@ -42,108 +59,265 @@ fun HomeScreen(
     onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(modifier = modifier) { padding ->
+    Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = stringResource(R.string.home_intro),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(bottom = 16.dp),
-            )
-
-            OptionGroup(
-                title = stringResource(R.string.home_quality),
-                options = VideoQuality.entries,
-                selected = state.quality,
-                label = { stringResource(it.labelRes()) },
-                onSelect = onQualityChange,
-            )
-            OptionGroup(
-                title = stringResource(R.string.home_audio),
-                options = state.audioModes,
-                selected = state.audioMode,
-                label = { stringResource(it.labelRes()) },
-                onSelect = onAudioModeChange,
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .toggleable(
-                        value = state.showOverlay,
-                        role = Role.Checkbox,
-                        onValueChange = onOverlayChange,
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = state.showOverlay, onCheckedChange = null)
+            Column(modifier = Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = stringResource(R.string.home_overlay),
-                    modifier = Modifier.padding(start = 12.dp),
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.home_intro),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            Text(
-                text = stringResource(state.recordingState.statusRes()),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
-                    .padding(vertical = 8.dp)
-                    .semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            QualityCard(state.quality, onQualityChange)
+            AudioCard(state.audioModes, state.audioMode, onAudioModeChange)
+            ExtrasCard(state.showOverlay, onOverlayChange)
 
-            Button(onClick = onStart, enabled = !state.isRecording, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_start))
+            state.recordingState.statusRes()?.let { status ->
+                Text(
+                    text = stringResource(status),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .padding(horizontal = 4.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
-            OutlinedButton(onClick = onStop, enabled = state.isRecording, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_stop))
+
+            if (state.isRecording) {
+                Button(
+                    onClick = onStop,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                    ),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
+                    ButtonContent(R.drawable.ic_overlay_stop, R.string.home_stop)
+                }
+            } else {
+                Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                    ButtonContent(R.drawable.ic_videocam, R.string.home_start)
+                }
             }
-            OutlinedButton(onClick = onOpenGallery, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_gallery))
+            OutlinedButton(
+                onClick = onOpenGallery,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) {
+                ButtonContent(R.drawable.ic_video_library, R.string.home_gallery)
             }
         }
     }
 }
 
 @Composable
-private fun <T> OptionGroup(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    onSelect: (T) -> Unit,
-) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    Column(modifier = Modifier.selectableGroup()) {
-        for (option in options) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .selectable(
-                        selected = option == selected,
-                        role = Role.RadioButton,
-                        onClick = { onSelect(option) },
-                    ),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                RadioButton(selected = option == selected, onClick = null)
-                Text(text = label(option), modifier = Modifier.padding(start = 12.dp))
+private fun ButtonContent(iconRes: Int, labelRes: Int) {
+    Icon(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(24.dp))
+    Spacer(Modifier.width(12.dp))
+    Text(text = stringResource(labelRes), style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+private fun CardHeader(icon: @Composable () -> Unit, title: String, subtitle: String? = null) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) { icon() }
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }
 }
+
+@Composable
+private fun HeaderIcon(iconRes: Int) {
+    Icon(
+        painter = painterResource(iconRes),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(32.dp),
+    )
+}
+
+@Composable
+private fun QualityCard(selected: VideoQuality, onSelect: (VideoQuality) -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            CardHeader(
+                icon = { HeaderIcon(R.drawable.ic_monitor) },
+                title = stringResource(R.string.home_quality),
+                subtitle = stringResource(R.string.home_quality_subtitle),
+            )
+            Row(
+                modifier = Modifier.selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (quality in VideoQuality.entries) {
+                    QualityOption(
+                        quality = quality,
+                        selected = quality == selected,
+                        onClick = { onSelect(quality) },
+                        modifier = Modifier.weight(
+                            when {
+                                quality == selected -> 1.5f
+                                quality == VideoQuality.NATIVE -> 1.25f
+                                else -> 1f
+                            },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QualityOption(quality: VideoQuality, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = modifier
+            .heightIn(min = 64.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) colors.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
+        border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (selected) {
+                Surface(shape = CircleShape, color = colors.onSecondaryContainer, modifier = Modifier.size(32.dp)) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = colors.secondaryContainer,
+                        modifier = Modifier.padding(6.dp),
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+            }
+            Column(horizontalAlignment = if (selected) Alignment.Start else Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(quality.titleRes()),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = stringResource(quality.noteRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioCard(modes: List<AudioMode>, selected: AudioMode, onSelect: (AudioMode) -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            CardHeader(
+                icon = { HeaderIcon(R.drawable.ic_mic) },
+                title = stringResource(R.string.home_audio),
+                subtitle = stringResource(R.string.home_audio_subtitle),
+            )
+            Column(modifier = Modifier.selectableGroup()) {
+                for (mode in modes) {
+                    AudioOption(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AudioOption(mode: AudioMode, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(mode.iconRes()),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
+        )
+        RadioButton(selected = selected, onClick = null)
+        Column(modifier = Modifier.padding(start = 12.dp)) {
+            Text(text = stringResource(mode.titleRes()), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(mode.descriptionRes()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ExtrasCard(showOverlay: Boolean, onOverlayChange: (Boolean) -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            CardHeader(
+                icon = { HeaderIcon(R.drawable.ic_settings) },
+                title = stringResource(R.string.home_extras),
+            )
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = Color.Transparent,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = showOverlay, role = Role.Switch, onValueChange = onOverlayChange),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.home_overlay),
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            text = stringResource(R.string.home_overlay_description),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Switch(checked = showOverlay, onCheckedChange = null)
+                }
+            }
+        }
+    }
+}
+

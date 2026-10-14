@@ -2,20 +2,29 @@
     <string name="app_name">RecordNow</string>
 
     <!-- Home -->
-    <string name="home_intro">Grave localmente, sem conta e sem enviar dados para servidores.</string>
+    <string name="home_intro">Grave sua tela de forma simples e privada.\nTudo fica armazenado no dispositivo.</string>
     <string name="home_quality">Qualidade</string>
+    <string name="home_quality_subtitle">Escolha a resolução do vídeo.</string>
     <string name="home_audio">Áudio</string>
+    <string name="home_audio_subtitle">Escolha a fonte de áudio da gravação.</string>
+    <string name="home_extras">Configurações adicionais</string>
     <string name="home_overlay">Mostrar botão flutuante para parar</string>
+    <string name="home_overlay_description">Exibe um botão na tela durante a gravação.</string>
     <string name="home_start">Iniciar gravação</string>
     <string name="home_stop">Parar gravação atual</string>
     <string name="home_gallery">Minhas gravações</string>
     <string name="quality_720p">720p</string>
+    <string name="quality_720p_note">HD</string>
     <string name="quality_1080p">1080p</string>
-    <string name="quality_native">Resolução da tela</string>
+    <string name="quality_1080p_note">Full HD</string>
+    <string name="quality_native">Tela</string>
+    <string name="quality_native_note">Resolução nativa</string>
     <string name="audio_none">Sem áudio</string>
+    <string name="audio_none_description">Grava apenas a imagem da tela.</string>
     <string name="audio_mic">Microfone</string>
+    <string name="audio_mic_description">Grava o áudio do microfone.</string>
     <string name="audio_device">Áudio do dispositivo</string>
-    <string name="status_idle">Pronto para gravar</string>
+    <string name="audio_device_description">Grava o som do dispositivo (jogos, vídeos, etc).</string>
     <string name="status_recording">Gravando agora</string>
     <string name="status_paused">Gravação pausada</string>
     <string name="toast_already_recording">Já existe uma gravação em andamento.</string>
@@ -25,15 +34,34 @@
 
     <!-- Gallery -->
     <string name="gallery_title">Minhas gravações</string>
+    <string name="gallery_subtitle">Gerencie seus vídeos gravados no dispositivo.</string>
     <string name="gallery_empty">Nenhuma gravação salva.</string>
+    <string name="gallery_no_results">Nenhuma gravação encontrada.</string>
     <string name="gallery_back">Voltar</string>
+    <string name="gallery_search">Buscar</string>
+    <string name="gallery_search_hint">Buscar gravações</string>
+    <string name="gallery_search_close">Fechar busca</string>
+    <string name="gallery_search_clear">Limpar busca</string>
+    <string name="gallery_more">Mais opções</string>
     <string name="gallery_play">Reproduzir</string>
     <string name="gallery_share">Compartilhar</string>
     <string name="gallery_delete">Apagar</string>
     <string name="gallery_cancel">Cancelar</string>
     <string name="gallery_delete_title">Apagar gravação?</string>
     <string name="gallery_share_chooser">Compartilhar gravação</string>
-    <string name="gallery_item_details">%1$s • %2$s</string>
+    <string name="gallery_item_date">%1$s • %2$s</string>
+    <string name="gallery_quality_native">Tela (nativa)</string>
+    <string name="gallery_audio_mic">Com áudio</string>
+    <string name="gallery_storage_used">Usando %1$s no dispositivo</string>
+    <string name="gallery_storage_free">%1$s livre de %2$s</string>
+    <string name="sort_newest">Mais recentes</string>
+    <string name="sort_oldest">Mais antigas</string>
+    <string name="sort_largest">Maior tamanho</string>
+    <string name="sort_smallest">Menor tamanho</string>
+    <plurals name="gallery_count">
+        <item quantity="one">%d gravação</item>
+        <item quantity="other">%d gravações</item>
+    </plurals>
     <string name="toast_no_player">Nenhum reprodutor disponível.</string>
     <string name="toast_delete_failed">Não foi possível apagar.</string>
 

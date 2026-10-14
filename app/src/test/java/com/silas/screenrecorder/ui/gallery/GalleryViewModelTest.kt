@@ -20,9 +20,9 @@ class GalleryViewModelTest {
         GalleryViewModel(RecordingsRepository(directory, mainRule.dispatcher))
     }
 
-    private fun video(name: String, modified: Long) =
+    private fun video(name: String, modified: Long, content: String = "x") =
         File(directory, name).apply {
-            writeText("x")
+            writeText(content)
             setLastModified(modified)
         }
 
@@ -79,5 +79,60 @@ class GalleryViewModelTest {
 
         viewModel.onDeleteFailureShown()
         assertFalse(viewModel.uiState.value.deleteFailed)
+    }
+
+    @Test
+    fun `searching narrows the visible list but not the totals`() = runTest(mainRule.dispatcher) {
+        video("Gravação_a.mp4", 1_000_000, content = "12345")
+        video("Gravação_b.mp4", 2_000_000, content = "123")
+        viewModel.refresh()
+
+        viewModel.onQueryChange("_b")
+
+        val state = viewModel.uiState.value
+        assertEquals(listOf("Gravação_b.mp4"), state.recordings.map { it.name })
+        assertEquals("_b", state.query)
+        assertEquals(2, state.totalCount)
+        assertEquals(8L, state.totalBytes)
+    }
+
+    @Test
+    fun `changing the sort reorders the list`() = runTest(mainRule.dispatcher) {
+        video("small.mp4", 3_000_000, content = "1")
+        video("big.mp4", 1_000_000, content = "12345")
+        viewModel.refresh()
+
+        viewModel.onSortChange(RecordingSort.Largest)
+        assertEquals(listOf("big.mp4", "small.mp4"), viewModel.uiState.value.recordings.map { it.name })
+
+        viewModel.onSortChange(RecordingSort.Oldest)
+        assertEquals(listOf("big.mp4", "small.mp4"), viewModel.uiState.value.recordings.map { it.name })
+
+        viewModel.onSortChange(RecordingSort.Newest)
+        assertEquals(listOf("small.mp4", "big.mp4"), viewModel.uiState.value.recordings.map { it.name })
+    }
+
+    @Test
+    fun `the query and the sort survive a refresh`() = runTest(mainRule.dispatcher) {
+        video("keep.mp4", 1_000_000)
+        video("other.mp4", 2_000_000)
+        viewModel.refresh()
+        viewModel.onQueryChange("keep")
+        viewModel.onSortChange(RecordingSort.Oldest)
+
+        viewModel.refresh()
+
+        val state = viewModel.uiState.value
+        assertEquals("keep", state.query)
+        assertEquals(RecordingSort.Oldest, state.sort)
+        assertEquals(listOf("keep.mp4"), state.recordings.map { it.name })
+    }
+
+    @Test
+    fun `storage information is available after loading`() = runTest(mainRule.dispatcher) {
+        viewModel.refresh()
+
+        val storage = viewModel.uiState.value.storage
+        assertTrue(storage != null && storage.totalBytes > 0)
     }
 }

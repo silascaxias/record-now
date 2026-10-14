@@ -7,4 +7,6 @@ data class Recording(
     val name: String,
     val lastModified: Long,
     val sizeBytes: Long,
+    /** Null for videos recorded before metadata existed. */
+    val metadata: RecordingMetadata? = null,
 )

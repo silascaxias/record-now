@@ -79,6 +79,8 @@ class RecordingStarter(
             showOverlay = options.overlayVisible,
         )
         ContextCompat.startForegroundService(activity, intent)
+        // The recording runs in the service; leaving the app shows the screen the user wants to record.
+        activity.finish()
     }
 
     private fun captureConsentIntent(): Intent {

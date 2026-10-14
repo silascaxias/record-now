@@ -2,7 +2,6 @@ package com.silas.screenrecorder.ui.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +30,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,7 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
-import com.silas.screenrecorder.ui.components.AppCard
+import com.silas.screenrecorder.ui.components.ExpandableCard
 
 @Composable
 fun HomeScreen(
@@ -60,6 +63,12 @@ fun HomeScreen(
     onOpenGallery: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Visual only, so it lives here and not in the ViewModel: it survives rotation and every
+    // launch starts with the cards closed.
+    var qualityExpanded by rememberSaveable { mutableStateOf(false) }
+    var audioExpanded by rememberSaveable { mutableStateOf(false) }
+    var extrasExpanded by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
@@ -82,9 +91,16 @@ fun HomeScreen(
                 )
             }
 
-            QualityCard(state.quality, onQualityChange)
-            AudioCard(state.audioModes, state.audioMode, onAudioModeChange)
-            ExtrasCard(state.cleanScreen, onCleanScreenChange, state.showOverlay, onOverlayChange)
+            QualityCard(state.quality, onQualityChange, qualityExpanded) { qualityExpanded = it }
+            AudioCard(state.audioModes, state.audioMode, onAudioModeChange, audioExpanded) { audioExpanded = it }
+            ExtrasCard(
+                cleanScreen = state.cleanScreen,
+                onCleanScreenChange = onCleanScreenChange,
+                showOverlay = state.showOverlay,
+                onOverlayChange = onOverlayChange,
+                expanded = extrasExpanded,
+                onExpandedChange = { extrasExpanded = it },
+            )
 
             state.recordingState.statusRes()?.let { status ->
                 Text(
@@ -132,24 +148,6 @@ private fun ButtonContent(iconRes: Int, labelRes: Int) {
 }
 
 @Composable
-private fun CardHeader(icon: @Composable () -> Unit, title: String, subtitle: String? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) { icon() }
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(text = title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun HeaderIcon(iconRes: Int) {
     Icon(
         painter = painterResource(iconRes),
@@ -160,32 +158,37 @@ private fun HeaderIcon(iconRes: Int) {
 }
 
 @Composable
-private fun QualityCard(selected: VideoQuality, onSelect: (VideoQuality) -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            CardHeader(
-                icon = { HeaderIcon(R.drawable.ic_monitor) },
-                title = stringResource(R.string.home_quality),
-                subtitle = stringResource(R.string.home_quality_subtitle),
-            )
-            Row(
-                modifier = Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                for (quality in VideoQuality.entries) {
-                    QualityOption(
-                        quality = quality,
-                        selected = quality == selected,
-                        onClick = { onSelect(quality) },
-                        modifier = Modifier.weight(
-                            when {
-                                quality == selected -> 1.5f
-                                quality == VideoQuality.NATIVE -> 1.25f
-                                else -> 1f
-                            },
-                        ),
-                    )
-                }
+private fun QualityCard(
+    selected: VideoQuality,
+    onSelect: (VideoQuality) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+) {
+    ExpandableCard(
+        icon = { HeaderIcon(R.drawable.ic_monitor) },
+        title = stringResource(R.string.home_quality),
+        subtitle = stringResource(R.string.home_quality_subtitle),
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            for (quality in VideoQuality.entries) {
+                QualityOption(
+                    quality = quality,
+                    selected = quality == selected,
+                    onClick = { onSelect(quality) },
+                    modifier = Modifier.weight(
+                        when {
+                            quality == selected -> 1.5f
+                            quality == VideoQuality.NATIVE -> 1.25f
+                            else -> 1f
+                        },
+                    ),
+                )
             }
         }
     }
@@ -238,18 +241,24 @@ private fun QualityOption(quality: VideoQuality, selected: Boolean, onClick: () 
 }
 
 @Composable
-private fun AudioCard(modes: List<AudioMode>, selected: AudioMode, onSelect: (AudioMode) -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            CardHeader(
-                icon = { HeaderIcon(R.drawable.ic_mic) },
-                title = stringResource(R.string.home_audio),
-                subtitle = stringResource(R.string.home_audio_subtitle),
-            )
-            Column(modifier = Modifier.selectableGroup()) {
-                for (mode in modes) {
-                    AudioOption(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
-                }
+private fun AudioCard(
+    modes: List<AudioMode>,
+    selected: AudioMode,
+    onSelect: (AudioMode) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+) {
+    ExpandableCard(
+        icon = { HeaderIcon(R.drawable.ic_mic) },
+        title = stringResource(R.string.home_audio),
+        subtitle = stringResource(R.string.home_audio_subtitle),
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.selectableGroup()) {
+            for (mode in modes) {
+                AudioOption(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
             }
         }
     }
@@ -288,13 +297,18 @@ private fun ExtrasCard(
     onCleanScreenChange: (Boolean) -> Unit,
     showOverlay: Boolean,
     onOverlayChange: (Boolean) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
 ) {
-    AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            CardHeader(
-                icon = { HeaderIcon(R.drawable.ic_settings) },
-                title = stringResource(R.string.home_extras),
-            )
+    ExpandableCard(
+        icon = { HeaderIcon(R.drawable.ic_settings) },
+        title = stringResource(R.string.home_extras),
+        subtitle = stringResource(R.string.home_extras_subtitle),
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SwitchRow(
                 title = stringResource(R.string.home_clean_screen),
                 description = stringResource(R.string.home_clean_screen_description),

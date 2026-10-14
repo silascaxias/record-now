@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.silas.screenrecorder.data.RecordingProvider;
+import com.silas.screenrecorder.data.RecordingsRepository;
 
 import java.io.File;
 import java.text.DateFormat;
@@ -66,8 +67,7 @@ public final class GalleryActivity extends Activity {
 
     private void reload() {
         files.clear();
-        Log.d("GalleryActivity", "Path: " + ScreenRecordService.recordingsDir(this).getAbsolutePath());
-        File[] found = ScreenRecordService.recordingsDir(this).listFiles(
+        File[] found = RecordingsRepository.directoryFor(this).listFiles(
                 file -> file.isFile() && file.getName().endsWith(".mp4"));
         if (found != null) {
             Arrays.sort(found, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));

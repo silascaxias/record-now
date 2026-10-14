@@ -25,6 +25,12 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.silas.screenrecorder.recording.AudioMode;
+import com.silas.screenrecorder.recording.VideoQuality;
+import com.silas.screenrecorder.service.RecordingState;
+import com.silas.screenrecorder.service.RecordingStateHolder;
+import com.silas.screenrecorder.service.ScreenRecordService;
+
 public final class MainActivity extends Activity {
     private static final String INTERNAL_PERMISSION = "com.silas.screenrecorder.permission.INTERNAL";
     private static final int REQUEST_CAPTURE = 10;
@@ -36,9 +42,6 @@ public final class MainActivity extends Activity {
     private TextView status;
     private boolean pendingCapture;
 
-    private final BroadcastReceiver stateReceiver = new BroadcastReceiver() {
-        @Override public void onReceive(Context context, Intent intent) { refreshStatus(); }
-    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -98,7 +101,7 @@ public final class MainActivity extends Activity {
     }
 
     private void prepareCapture() {
-        if (ScreenRecordService.isRecording()) {
+        if (RecordingStateHolder.INSTANCE.getState().getValue() != RecordingState.Idle) {
             Toast.makeText(this, "Já existe uma gravação em andamento.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -136,12 +139,10 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, "Captura não autorizada.", Toast.LENGTH_SHORT).show();
             return;
         }
-        Intent start = ScreenRecordService.command(this, ScreenRecordService.ACTION_START)
-                .putExtra(ScreenRecordService.EXTRA_RESULT_CODE, resultCode)
-                .putExtra(ScreenRecordService.EXTRA_RESULT_DATA, data)
-                .putExtra(ScreenRecordService.EXTRA_QUALITY, resolution.getSelectedItemPosition())
-                .putExtra(ScreenRecordService.EXTRA_AUDIO_MODE, audio.getSelectedItemPosition())
-                .putExtra(ScreenRecordService.EXTRA_OVERLAY, overlay.isChecked());
+        Intent start = ScreenRecordService.startIntent(this, resultCode, data,
+                VideoQuality.values()[resolution.getSelectedItemPosition()],
+                AudioMode.values()[audio.getSelectedItemPosition()],
+                overlay.isChecked());
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(start); else startService(start);
         status.setText("Iniciando…");
     }
@@ -163,28 +164,15 @@ public final class MainActivity extends Activity {
         }
     }
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     @Override protected void onResume() {
         super.onResume();
-        IntentFilter filter = new IntentFilter(ScreenRecordService.ACTION_STATE);
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(stateReceiver, filter, INTERNAL_PERMISSION, null, RECEIVER_NOT_EXPORTED);
-        } else {
-            // Before API 33 there is no NOT_EXPORTED flag; a signature permission protects it.
-            registerReceiver(stateReceiver, filter, INTERNAL_PERMISSION, null);
-        }
         refreshStatus();
     }
 
-    @Override protected void onPause() {
-        unregisterReceiver(stateReceiver);
-        super.onPause();
-    }
-
     private void refreshStatus() {
-        status.setText(ScreenRecordService.isRecording()
-                ? (ScreenRecordService.isPaused() ? "Gravação pausada" : "Gravando agora")
-                : "Pronto para gravar");
+        RecordingState state = RecordingStateHolder.INSTANCE.getState().getValue();
+        status.setText(state == RecordingState.Idle ? "Pronto para gravar"
+                : state == RecordingState.Paused ? "Gravação pausada" : "Gravando agora");
     }
 
     private TextView text(String value, int sp) {

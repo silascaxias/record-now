@@ -1,3 +1,26 @@
 <resources>
     <string name="app_name">RecordNow</string>
+
+    <string name="notification_channel_name">Gravação de tela</string>
+    <string name="notification_channel_description">Controles da gravação em andamento</string>
+    <string name="notification_title_recording">Gravando a tela</string>
+    <string name="notification_title_paused">Gravação pausada</string>
+    <string name="notification_text">O arquivo fica somente neste dispositivo</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_resume">Retomar</string>
+    <string name="action_stop">Parar</string>
+
+    <string name="overlay_stop_description">Parar gravação</string>
+
+    <string name="error_missing_consent">Autorização de captura ausente.</string>
+    <string name="error_projection_denied">O sistema recusou a projeção.</string>
+    <string name="error_audio_permission">Permissão de áudio não concedida</string>
+    <string name="error_device_audio_unsupported">Áudio interno requer Android 10+</string>
+    <string name="error_audio_unavailable">Não foi possível inicializar a captura de áudio</string>
+    <string name="error_unknown">erro desconhecido</string>
+
+    <string name="toast_start_failed">Falha ao iniciar: %1$s</string>
+    <string name="toast_recording_failed">A gravação falhou.</string>
+    <string name="toast_recording_failed_reason">A gravação falhou: %1$s</string>
+    <string name="toast_recording_saved">Gravação salva: %1$s</string>
 </resources>

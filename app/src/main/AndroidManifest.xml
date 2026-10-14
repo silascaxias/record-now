@@ -35,7 +35,7 @@
         </activity>
 
         <service
-            android:name=".ScreenRecordService"
+            android:name=".service.ScreenRecordService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone"
             android:stopWithTask="false" />

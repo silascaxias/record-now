@@ -1,12 +1,10 @@
 package com.silas.screenrecorder.data
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
+import com.silas.screenrecorder.testutil.testDataStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -22,10 +20,7 @@ import org.junit.rules.TemporaryFolder
 class SettingsRepositoryTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private fun TestScope.newStore(): DataStore<Preferences> = PreferenceDataStoreFactory.create(
-        scope = backgroundScope,
-        produceFile = { folder.newFile("settings_${System.nanoTime()}.preferences_pb") },
-    )
+    private fun TestScope.newStore() = testDataStore(folder)
 
     @Test
     fun `nothing stored yields the documented defaults`() = runTest(UnconfinedTestDispatcher()) {

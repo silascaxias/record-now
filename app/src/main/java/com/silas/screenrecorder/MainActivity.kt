@@ -16,6 +16,7 @@ import com.silas.screenrecorder.ui.gallery.GalleryActivity
 import com.silas.screenrecorder.ui.home.HomeScreen
 import com.silas.screenrecorder.ui.home.HomeViewModel
 import com.silas.screenrecorder.ui.home.RecordingStarter
+import com.silas.screenrecorder.ui.settings.SettingsActivity
 import com.silas.screenrecorder.ui.theme.RecordNowTheme
 
 class MainActivity : ComponentActivity() {
@@ -40,6 +41,7 @@ class MainActivity : ComponentActivity() {
                     onStart = starter::start,
                     onStop = starter::stop,
                     onOpenGallery = { startActivity(Intent(this, GalleryActivity::class.java)) },
+                    onOpenSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
                 )
             }
         }

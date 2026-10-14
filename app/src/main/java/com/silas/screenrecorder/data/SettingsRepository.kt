@@ -1,0 +1,77 @@
+package com.silas.screenrecorder.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.silas.screenrecorder.recording.AudioMode
+import com.silas.screenrecorder.recording.VideoQuality
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+
+/** One store per file: creating a second one for the same file would fail. */
+private val Context.settingsDataStore by preferencesDataStore(name = "settings")
+
+class SettingsRepository(private val dataStore: DataStore<Preferences>) {
+
+    val settings: Flow<AppSettings> = dataStore.data
+        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+        .map { it.toSettings() }
+
+    /** Reads, changes and writes the settings as one step, so concurrent updates do not overwrite each other. */
+    suspend fun update(transform: (AppSettings) -> AppSettings) {
+        dataStore.edit { preferences -> preferences.write(transform(preferences.toSettings())) }
+    }
+
+    private fun Preferences.toSettings(): AppSettings {
+        val defaults = AppSettings()
+        return AppSettings(
+            rememberChoices = this[REMEMBER_CHOICES] ?: defaults.rememberChoices,
+            quality = this[QUALITY].toEnum() ?: defaults.quality,
+            audioMode = this[AUDIO_MODE].toEnum() ?: defaults.audioMode,
+            cleanScreen = this[CLEAN_SCREEN] ?: defaults.cleanScreen,
+            showOverlay = this[SHOW_OVERLAY] ?: defaults.showOverlay,
+            themeMode = this[THEME_MODE].toEnum() ?: defaults.themeMode,
+            countdownSeconds = this[COUNTDOWN_SECONDS]?.takeIf { it in AppSettings.COUNTDOWN_OPTIONS }
+                ?: defaults.countdownSeconds,
+            recordingsFolder = this[RECORDINGS_FOLDER],
+        )
+    }
+
+    private fun MutablePreferences.write(settings: AppSettings) {
+        this[REMEMBER_CHOICES] = settings.rememberChoices
+        this[QUALITY] = settings.quality.name
+        this[AUDIO_MODE] = settings.audioMode.name
+        this[CLEAN_SCREEN] = settings.cleanScreen
+        this[SHOW_OVERLAY] = settings.showOverlay
+        this[THEME_MODE] = settings.themeMode.name
+        this[COUNTDOWN_SECONDS] = settings.countdownSeconds
+        val folder = settings.recordingsFolder
+        if (folder == null) remove(RECORDINGS_FOLDER) else this[RECORDINGS_FOLDER] = folder
+    }
+
+    private inline fun <reified E : Enum<E>> String?.toEnum(): E? =
+        this?.let { name -> enumValues<E>().firstOrNull { it.name == name } }
+
+    companion object {
+        private val REMEMBER_CHOICES = booleanPreferencesKey("remember_choices")
+        private val QUALITY = stringPreferencesKey("quality")
+        private val AUDIO_MODE = stringPreferencesKey("audio_mode")
+        private val CLEAN_SCREEN = booleanPreferencesKey("clean_screen")
+        private val SHOW_OVERLAY = booleanPreferencesKey("show_overlay")
+        private val THEME_MODE = stringPreferencesKey("theme_mode")
+        private val COUNTDOWN_SECONDS = intPreferencesKey("countdown_seconds")
+        private val RECORDINGS_FOLDER = stringPreferencesKey("recordings_folder")
+
+        fun create(context: Context): SettingsRepository =
+            SettingsRepository(context.applicationContext.settingsDataStore)
+    }
+}

@@ -1,0 +1,115 @@
+package com.silas.screenrecorder.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.silas.screenrecorder.recording.AudioMode
+import com.silas.screenrecorder.recording.VideoQuality
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsRepositoryTest {
+    @get:Rule val folder = TemporaryFolder()
+
+    private fun TestScope.newStore(): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+        scope = backgroundScope,
+        produceFile = { folder.newFile("settings_${System.nanoTime()}.preferences_pb") },
+    )
+
+    @Test
+    fun `nothing stored yields the documented defaults`() = runTest(UnconfinedTestDispatcher()) {
+        val settings = SettingsRepository(newStore()).settings.first()
+
+        assertEquals(AppSettings(), settings)
+        assertEquals(true, settings.rememberChoices)
+        assertEquals(VideoQuality.P720, settings.quality)
+        assertEquals(AudioMode.NONE, settings.audioMode)
+        assertEquals(true, settings.cleanScreen)
+        assertEquals(false, settings.showOverlay)
+        assertEquals(ThemeMode.System, settings.themeMode)
+        assertEquals(0, settings.countdownSeconds)
+        assertNull(settings.recordingsFolder)
+    }
+
+    @Test
+    fun `every field survives being written and read back`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = SettingsRepository(newStore())
+        val wanted = AppSettings(
+            rememberChoices = false,
+            quality = VideoQuality.NATIVE,
+            audioMode = AudioMode.DEVICE,
+            cleanScreen = false,
+            showOverlay = true,
+            themeMode = ThemeMode.Dark,
+            countdownSeconds = 5,
+            recordingsFolder = "content://tree/primary%3AMovies%2FRecordNow",
+        )
+
+        repository.update { wanted }
+
+        assertEquals(wanted, repository.settings.first())
+    }
+
+    @Test
+    fun `updating one field keeps the others`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = SettingsRepository(newStore())
+        repository.update { it.copy(quality = VideoQuality.P1080, themeMode = ThemeMode.Light) }
+
+        repository.update { it.copy(countdownSeconds = 3) }
+
+        val settings = repository.settings.first()
+        assertEquals(VideoQuality.P1080, settings.quality)
+        assertEquals(ThemeMode.Light, settings.themeMode)
+        assertEquals(3, settings.countdownSeconds)
+    }
+
+    @Test
+    fun `clearing the folder returns to the default one`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = SettingsRepository(newStore())
+        repository.update { it.copy(recordingsFolder = "content://tree/x") }
+
+        repository.update { it.copy(recordingsFolder = null) }
+
+        assertNull(repository.settings.first().recordingsFolder)
+    }
+
+    @Test
+    fun `stored values that no longer make sense fall back to the defaults`() = runTest(UnconfinedTestDispatcher()) {
+        val store = newStore()
+        store.edit {
+            it[stringPreferencesKey("quality")] = "8K"
+            it[stringPreferencesKey("audio_mode")] = "SURROUND"
+            it[stringPreferencesKey("theme_mode")] = "Sepia"
+        }
+
+        val settings = SettingsRepository(store).settings.first()
+
+        assertEquals(VideoQuality.P720, settings.quality)
+        assertEquals(AudioMode.NONE, settings.audioMode)
+        assertEquals(ThemeMode.System, settings.themeMode)
+    }
+
+    @Test
+    fun `only the offered countdown lengths are accepted`() = runTest(UnconfinedTestDispatcher()) {
+        val repository = SettingsRepository(newStore())
+
+        for (seconds in listOf(0, 3, 5)) {
+            repository.update { it.copy(countdownSeconds = seconds) }
+            assertEquals(seconds, repository.settings.first().countdownSeconds)
+        }
+
+        repository.update { it.copy(countdownSeconds = 7) }
+        assertEquals(0, repository.settings.first().countdownSeconds)
+    }
+}

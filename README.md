@@ -10,7 +10,10 @@ certificados, credenciais ou identidade do aplicativo analisado.
 - Vídeo H.264 em contêiner MP4.
 - Áudio opcional: microfone ou reprodução do dispositivo no Android 10+.
 - Pausar, retomar e encerrar pela notificação.
-- Botão flutuante opcional, quando a permissão de sobreposição é concedida.
+- Tela limpa (padrão): nada é desenhado sobre a gravação e a pausa e o encerramento ficam só na
+  notificação.
+- Botão flutuante opcional, quando a permissão de sobreposição é concedida. O Android não permite
+  excluir uma janela da gravação de tela cheia, então esse botão **aparece no vídeo**.
 - Galeria local para reproduzir, compartilhar e apagar gravações.
 
 ## Compilar

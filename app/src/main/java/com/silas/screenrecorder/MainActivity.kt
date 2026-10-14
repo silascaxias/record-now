@@ -36,6 +36,7 @@ class MainActivity : ComponentActivity() {
                     onQualityChange = viewModel::onQualityChange,
                     onAudioModeChange = viewModel::onAudioModeChange,
                     onOverlayChange = viewModel::onOverlayChange,
+                    onCleanScreenChange = viewModel::onCleanScreenChange,
                     onStart = starter::start,
                     onStop = starter::stop,
                     onOpenGallery = { startActivity(Intent(this, GalleryActivity::class.java)) },

@@ -18,10 +18,15 @@ data class HomeUiState(
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.NONE,
     val showOverlay: Boolean = false,
+    /** Nothing is drawn over the screen; pause and stop live only in the notification. */
+    val cleanScreen: Boolean = true,
     val recordingState: RecordingState = RecordingState.Idle,
     val audioModes: List<AudioMode> = listOf(AudioMode.NONE, AudioMode.MIC),
 ) {
     val isRecording: Boolean get() = recordingState != RecordingState.Idle
+
+    /** The floating button exists only when the user asked for it and the screen is not clean. */
+    val overlayVisible: Boolean get() = showOverlay && !cleanScreen
 }
 
 class HomeViewModel(
@@ -43,7 +48,14 @@ class HomeViewModel(
 
     fun onAudioModeChange(mode: AudioMode) = options.update { it.copy(audioMode = mode) }
 
-    fun onOverlayChange(show: Boolean) = options.update { it.copy(showOverlay = show) }
+    /** A floating button and a clean screen contradict each other, so turning one on turns the other off. */
+    fun onOverlayChange(show: Boolean) = options.update {
+        it.copy(showOverlay = show, cleanScreen = if (show) false else it.cleanScreen)
+    }
+
+    fun onCleanScreenChange(enabled: Boolean) = options.update {
+        it.copy(cleanScreen = enabled, showOverlay = if (enabled) false else it.showOverlay)
+    }
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

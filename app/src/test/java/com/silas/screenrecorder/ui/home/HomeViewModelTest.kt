@@ -20,14 +20,59 @@ class HomeViewModelTest {
         HomeViewModel(recordingState, deviceAudioSupported)
 
     @Test
-    fun `starts with 720p, no audio, no overlay and nothing recording`() = runTest(mainRule.dispatcher) {
+    fun `starts with 720p, no audio, a clean screen and nothing recording`() = runTest(mainRule.dispatcher) {
         viewModel().uiState.test {
             val state = awaitItem()
 
             assertEquals(VideoQuality.P720, state.quality)
             assertEquals(AudioMode.NONE, state.audioMode)
+            assertEquals(true, state.cleanScreen)
             assertEquals(false, state.showOverlay)
             assertEquals(RecordingState.Idle, state.recordingState)
+        }
+    }
+
+    @Test
+    fun `turning the floating button on turns the clean screen off`() = runTest(mainRule.dispatcher) {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitItem()
+
+            viewModel.onOverlayChange(true)
+
+            val state = awaitItem()
+            assertEquals(true, state.showOverlay)
+            assertEquals(false, state.cleanScreen)
+        }
+    }
+
+    @Test
+    fun `turning the clean screen on hides the floating button`() = runTest(mainRule.dispatcher) {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            awaitItem()
+            viewModel.onOverlayChange(true)
+            awaitItem()
+
+            viewModel.onCleanScreenChange(true)
+
+            val state = awaitItem()
+            assertEquals(true, state.cleanScreen)
+            assertEquals(false, state.showOverlay)
+        }
+    }
+
+    @Test
+    fun `the floating button is only shown when the clean screen is off`() = runTest(mainRule.dispatcher) {
+        val viewModel = viewModel()
+        viewModel.uiState.test {
+            assertEquals(false, awaitItem().overlayVisible)
+
+            viewModel.onOverlayChange(true)
+            assertEquals(true, awaitItem().overlayVisible)
+
+            viewModel.onCleanScreenChange(true)
+            assertEquals(false, awaitItem().overlayVisible)
         }
     }
 

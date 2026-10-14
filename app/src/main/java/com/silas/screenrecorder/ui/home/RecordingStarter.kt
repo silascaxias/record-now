@@ -49,7 +49,7 @@ class RecordingStarter(
             audioPermission.launch(Manifest.permission.RECORD_AUDIO)
             return
         }
-        if (options.showOverlay && !Settings.canDrawOverlays(activity)) {
+        if (options.overlayVisible && !Settings.canDrawOverlays(activity)) {
             toast(R.string.toast_overlay_permission, Toast.LENGTH_LONG)
             activity.startActivity(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri()),
@@ -76,7 +76,7 @@ class RecordingStarter(
             resultData = data,
             quality = options.quality,
             audioMode = options.audioMode,
-            showOverlay = options.showOverlay,
+            showOverlay = options.overlayVisible,
         )
         ContextCompat.startForegroundService(activity, intent)
     }

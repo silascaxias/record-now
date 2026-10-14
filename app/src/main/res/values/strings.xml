@@ -8,8 +8,10 @@
     <string name="home_audio">Áudio</string>
     <string name="home_audio_subtitle">Escolha a fonte de áudio da gravação.</string>
     <string name="home_extras">Configurações adicionais</string>
+    <string name="home_clean_screen">Tela limpa</string>
+    <string name="home_clean_screen_description">Nada aparece sobre o vídeo. Pause e pare pela notificação.</string>
     <string name="home_overlay">Mostrar botão flutuante para parar</string>
-    <string name="home_overlay_description">Exibe um botão na tela durante a gravação.</string>
+    <string name="home_overlay_description">Exibe um botão na tela durante a gravação. Ele aparece no vídeo.</string>
     <string name="home_start">Iniciar gravação</string>
     <string name="home_stop">Parar gravação atual</string>
     <string name="home_gallery">Minhas gravações</string>

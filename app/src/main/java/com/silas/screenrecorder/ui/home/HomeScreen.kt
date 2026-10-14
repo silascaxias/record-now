@@ -54,6 +54,7 @@ fun HomeScreen(
     onQualityChange: (VideoQuality) -> Unit,
     onAudioModeChange: (AudioMode) -> Unit,
     onOverlayChange: (Boolean) -> Unit,
+    onCleanScreenChange: (Boolean) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onOpenGallery: () -> Unit,
@@ -83,7 +84,7 @@ fun HomeScreen(
 
             QualityCard(state.quality, onQualityChange)
             AudioCard(state.audioModes, state.audioMode, onAudioModeChange)
-            ExtrasCard(state.showOverlay, onOverlayChange)
+            ExtrasCard(state.cleanScreen, onCleanScreenChange, state.showOverlay, onOverlayChange)
 
             state.recordingState.statusRes()?.let { status ->
                 Text(
@@ -282,42 +283,58 @@ private fun AudioOption(mode: AudioMode, selected: Boolean, onClick: () -> Unit)
 }
 
 @Composable
-private fun ExtrasCard(showOverlay: Boolean, onOverlayChange: (Boolean) -> Unit) {
+private fun ExtrasCard(
+    cleanScreen: Boolean,
+    onCleanScreenChange: (Boolean) -> Unit,
+    showOverlay: Boolean,
+    onOverlayChange: (Boolean) -> Unit,
+) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             CardHeader(
                 icon = { HeaderIcon(R.drawable.ic_settings) },
                 title = stringResource(R.string.home_extras),
             )
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = Color.Transparent,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(value = showOverlay, role = Role.Switch, onValueChange = onOverlayChange),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.home_overlay),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            text = stringResource(R.string.home_overlay_description),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Switch(checked = showOverlay, onCheckedChange = null)
-                }
-            }
+            SwitchRow(
+                title = stringResource(R.string.home_clean_screen),
+                description = stringResource(R.string.home_clean_screen_description),
+                checked = cleanScreen,
+                onCheckedChange = onCleanScreenChange,
+            )
+            SwitchRow(
+                title = stringResource(R.string.home_overlay),
+                description = stringResource(R.string.home_overlay_description),
+                checked = showOverlay,
+                onCheckedChange = onOverlayChange,
+            )
         }
     }
 }
 
+@Composable
+private fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Switch(checked = checked, onCheckedChange = null)
+        }
+    }
+}

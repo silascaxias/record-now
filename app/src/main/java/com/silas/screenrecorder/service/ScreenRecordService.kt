@@ -13,6 +13,7 @@ import android.util.DisplayMetrics
 import android.view.WindowManager
 import android.widget.Toast
 import com.silas.screenrecorder.R
+import com.silas.screenrecorder.data.PublishOutcome
 import com.silas.screenrecorder.data.RecordingMetadata
 import com.silas.screenrecorder.data.RecordingsRepository
 import com.silas.screenrecorder.data.SettingsRepository
@@ -26,11 +27,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class ScreenRecordService : Service() {
@@ -126,9 +129,9 @@ class ScreenRecordService : Service() {
         if (numbers != null) delay(OVERLAY_GONE_DELAY_MS)
     }
 
-    private fun beginEngine(request: StartRequest) {
+    private suspend fun beginEngine(request: StartRequest) {
         val display = realDisplaySize()
-        val output = recordings.newOutputFile()
+        val output = recordings.newTemporaryFile()
         val recorder = RecorderEngine(
             context = this,
             projection = request.projection,
@@ -142,7 +145,6 @@ class ScreenRecordService : Service() {
         )
         try {
             recorder.start()
-            recordings.writeMetadata(output, RecordingMetadata(request.quality, request.audioMode))
             engine = recorder
             RecordingStateHolder.update(RecordingState.Recording)
             if (request.showOverlay) {
@@ -153,7 +155,7 @@ class ScreenRecordService : Service() {
                 ).also { it.show() }
             }
             notifications.update(paused = false)
-            encodeInBackground(recorder, output)
+            encodeInBackground(recorder, output, RecordingMetadata(request.quality, request.audioMode))
         } catch (error: Throwable) {
             recorder.abortStart()
             engine = null
@@ -186,7 +188,7 @@ class ScreenRecordService : Service() {
     }
 
     /** Started undispatched so the encoder loop is entered before anything can cancel the scope. */
-    private fun encodeInBackground(recorder: RecorderEngine, output: File) {
+    private fun encodeInBackground(recorder: RecorderEngine, output: File, metadata: RecordingMetadata) {
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val failure = try {
                 recorder.encode()
@@ -196,7 +198,7 @@ class ScreenRecordService : Service() {
             } catch (error: Throwable) {
                 error
             }
-            onFinished(output, failure)
+            onFinished(output, metadata, failure)
         }
     }
 
@@ -228,30 +230,45 @@ class ScreenRecordService : Service() {
         stopSelf()
     }
 
-    private fun onFinished(output: File, error: Throwable?) {
+    private fun onFinished(output: File, metadata: RecordingMetadata, error: Throwable?) {
         engine = null
-        RecordingStateHolder.update(RecordingState.Idle)
         overlay?.hide()
         overlay = null
-        val message = if (error != null || !output.exists() || output.length() == 0L) {
+        if (error != null || !output.exists() || output.length() == 0L) {
             discard(output)
-            if (error == null) {
+            val message = if (error == null) {
                 getString(R.string.toast_recording_failed)
             } else {
                 getString(R.string.toast_recording_failed_reason, error.userMessage(this))
             }
-        } else {
-            getString(R.string.toast_recording_saved, output.name)
+            finish(message)
+            return
         }
+        RecordingStateHolder.update(RecordingState.Saving)
+        notifications.updateSaving()
+        scope.launch {
+            // Let the copy finish even if the service is being torn down: the file is the whole recording.
+            val outcome = withContext(NonCancellable) { recordings.publish(output, metadata) }
+            finish(
+                when (outcome) {
+                    is PublishOutcome.Saved -> getString(R.string.toast_recording_saved, outcome.name)
+                    is PublishOutcome.SavedInDefaultFolder -> getString(R.string.toast_saved_in_default_folder, outcome.name)
+                    PublishOutcome.NotSaved -> getString(R.string.toast_not_saved)
+                },
+            )
+        }
+    }
+
+    private fun finish(message: String) {
+        RecordingStateHolder.update(RecordingState.Idle)
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         removeForeground()
         stopSelf()
     }
 
-    /** Removes a failed recording together with its metadata. */
+    /** Removes a recording that failed; its metadata is only written when it is stored. */
     private fun discard(output: File) {
         output.delete()
-        RecordingMetadata.fileFor(output).delete()
     }
 
     @Suppress("DEPRECATION")

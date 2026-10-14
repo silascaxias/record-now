@@ -1,76 +1,71 @@
 package com.silas.screenrecorder.data
 
 import android.content.Context
-import android.os.Environment
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.IOException
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
-/** Owns the folder where recordings live; the only place that lists, names or deletes them. */
+/** How a finished recording ended up being stored. */
+sealed interface PublishOutcome {
+    data class Saved(val name: String) : PublishOutcome
+
+    /** The chosen folder failed, so the recording was kept in the app's own folder instead. */
+    data class SavedInDefaultFolder(val name: String) : PublishOutcome
+
+    /** Nothing could store it; the temporary file is left where it was. */
+    data object NotSaved : PublishOutcome
+}
+
+/**
+ * Lists, deletes and stores recordings in whichever folder is current. If the current folder
+ * cannot take a finished recording it goes to [fallbackStore] so the video is never lost.
+ */
 class RecordingsRepository(
-    private val directory: File,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val currentStore: suspend () -> RecordingStore,
+    private val fallbackStore: RecordingStore,
 ) {
-    suspend fun list(): List<Recording> = withContext(io) {
-        directory.listFiles { file -> file.isFile && RecordingPaths.isRecordingName(file.name) }
-            .orEmpty()
-            .map { Recording(it, it.name, it.lastModified(), it.length(), readMetadata(it)) }
+    /** @throws FolderUnavailableException when the current folder cannot be read. */
+    suspend fun list(): List<Recording> {
+        val store = currentStore()
+        return store.list()
+            .map { it.copy(metadata = store.metadata(it)) }
             .sortedByDescending { it.lastModified }
     }
 
-    suspend fun delete(recording: Recording): Boolean = withContext(io) {
-        recording.file.delete().also { deleted ->
-            if (deleted) RecordingMetadata.fileFor(recording.file).delete()
-        }
-    }
+    suspend fun delete(recording: Recording): Boolean = currentStore().delete(recording)
 
-    /** Best effort: a recording without metadata is still a valid recording. */
-    fun writeMetadata(video: File, metadata: RecordingMetadata) {
+    suspend fun storage(): StorageInfo? = currentStore().storage()
+
+    suspend fun newTemporaryFile(now: Date = Date()): File = currentStore().newTemporaryFile(now)
+
+    suspend fun publish(temporary: File, metadata: RecordingMetadata): PublishOutcome {
+        val store = currentStore()
         try {
-            RecordingMetadata.fileFor(video).writeText(metadata.serialize())
-        } catch (_: IOException) {
-            // The video is what matters; the gallery copes with missing metadata.
+            return PublishOutcome.Saved(store.publish(temporary, metadata))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (store.isDefault) return PublishOutcome.NotSaved
         }
-    }
-
-    /** Creates the folder on demand and returns where the next recording must be written. */
-    fun newOutputFile(now: Date = Date()): File {
-        directory.mkdirs()
-        val stamp = SimpleDateFormat(STAMP_PATTERN, Locale.US).format(now)
-        return File(directory, "$NAME_PREFIX$stamp${RecordingPaths.EXTENSION}")
-    }
-
-    /** Free and total bytes of the volume holding the recordings. */
-    suspend fun storage(): StorageInfo = withContext(io) {
-        val probe = generateSequence(directory) { it.parentFile }.firstOrNull { it.exists() } ?: directory
-        StorageInfo(freeBytes = probe.usableSpace, totalBytes = probe.totalSpace)
-    }
-
-    private fun readMetadata(video: File): RecordingMetadata? = try {
-        RecordingMetadata.parse(RecordingMetadata.fileFor(video).readText())
-    } catch (_: IOException) {
-        null
+        return try {
+            PublishOutcome.SavedInDefaultFolder(fallbackStore.publish(temporary, metadata))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            PublishOutcome.NotSaved
+        }
     }
 
     companion object {
-        private const val NAME_PREFIX = "Gravação_"
-        private const val STAMP_PATTERN = "yyyy-MM-dd_HH-mm-ss"
+        /** A repository that only knows one folder of the app. */
+        fun forFolder(directory: File, io: CoroutineDispatcher = Dispatchers.IO): RecordingsRepository {
+            val store = AppFolderStore(directory, io)
+            return RecordingsRepository(currentStore = { store }, fallbackStore = store)
+        }
 
         fun create(context: Context): RecordingsRepository =
-            RecordingsRepository(directoryFor(context))
-
-        @JvmStatic
-        fun directoryFor(context: Context): File {
-            val base = context.getExternalFilesDir(Environment.DIRECTORY_MOVIES)
-                ?: File(context.filesDir, "movies")
-            return File(base, "Recordings")
-        }
+            forFolder(AppFolderStore.defaultDirectory(context))
     }
 }
-
-data class StorageInfo(val freeBytes: Long, val totalBytes: Long)

@@ -28,6 +28,9 @@ data class HomeUiState(
 ) {
     val isRecording: Boolean get() = recordingState != RecordingState.Idle
 
+    /** Saving is busy but there is nothing left to stop. */
+    val canStop: Boolean get() = isRecording && recordingState != RecordingState.Saving
+
     /** The floating button exists only when the user asked for it and the screen is not clean. */
     val overlayVisible: Boolean get() = showOverlay && !cleanScreen
 }

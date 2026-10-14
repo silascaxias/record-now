@@ -113,7 +113,7 @@ fun HomeScreen(
                 )
             }
 
-            if (state.isRecording) {
+            if (state.canStop) {
                 Button(
                     onClick = onStop,
                     colors = ButtonDefaults.buttonColors(
@@ -125,7 +125,11 @@ fun HomeScreen(
                     ButtonContent(R.drawable.ic_overlay_stop, R.string.home_stop)
                 }
             } else {
-                Button(onClick = onStart, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Button(
+                    onClick = onStart,
+                    enabled = !state.isRecording,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
                     ButtonContent(R.drawable.ic_videocam, R.string.home_start)
                 }
             }

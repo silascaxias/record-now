@@ -34,6 +34,7 @@
     <string name="card_expand_action">Expandir</string>
     <string name="card_collapse_action">Recolher</string>
     <string name="status_starting">Começando…</string>
+    <string name="status_saving">Salvando…</string>
     <string name="status_recording">Gravando agora</string>
     <string name="status_paused">Gravação pausada</string>
     <string name="toast_already_recording">Já existe uma gravação em andamento.</string>
@@ -93,6 +94,9 @@
         <item quantity="one">%d gravação</item>
         <item quantity="other">%d gravações</item>
     </plurals>
+    <string name="gallery_folder_unavailable">Pasta indisponível</string>
+    <string name="gallery_folder_unavailable_description">Não foi possível ler a pasta escolhida. Ela pode ter sido apagada ou o acesso foi retirado. Escolha outra nas configurações.</string>
+    <string name="gallery_open_settings">Abrir configurações</string>
     <string name="toast_no_player">Nenhum reprodutor disponível.</string>
     <string name="toast_delete_failed">Não foi possível apagar.</string>
 
@@ -126,4 +130,8 @@
     <string name="toast_recording_failed">A gravação falhou.</string>
     <string name="toast_recording_failed_reason">A gravação falhou: %1$s</string>
     <string name="toast_recording_saved">Gravação salva: %1$s</string>
+    <string name="toast_saved_in_default_folder">Não foi possível salvar na pasta escolhida. A gravação ficou na pasta padrão: %1$s</string>
+    <string name="toast_not_saved">Não foi possível salvar a gravação.</string>
+    <string name="notification_title_saving">Salvando a gravação…</string>
+    <string name="notification_text_saving">Copiando para a pasta escolhida.</string>
 </resources>

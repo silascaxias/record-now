@@ -49,4 +49,5 @@ internal fun RecordingState.statusRes(): Int? = when (this) {
     RecordingState.Starting -> R.string.status_starting
     RecordingState.Recording -> R.string.status_recording
     RecordingState.Paused -> R.string.status_paused
+    RecordingState.Saving -> R.string.status_saving
 }

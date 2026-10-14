@@ -81,6 +81,7 @@ fun GalleryScreen(
     onDeleteFailureShown: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSortChange: (RecordingSort) -> Unit,
+    onOpenSettings: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -123,7 +124,9 @@ fun GalleryScreen(
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (!state.isLoading && state.recordings.isEmpty()) {
+                if (state.folderUnavailable) {
+                    item { FolderUnavailable(onOpenSettings) }
+                } else if (!state.isLoading && state.recordings.isEmpty()) {
                     item {
                         Text(
                             text = stringResource(if (state.totalCount == 0) R.string.gallery_empty else R.string.gallery_no_results),
@@ -163,6 +166,25 @@ fun GalleryScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun FolderUnavailable(onOpenSettings: () -> Unit) {
+    AppCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(R.string.gallery_folder_unavailable),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = stringResource(R.string.gallery_folder_unavailable_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.gallery_open_settings)) }
+        }
     }
 }
 

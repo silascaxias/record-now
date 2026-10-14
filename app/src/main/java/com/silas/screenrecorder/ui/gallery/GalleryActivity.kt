@@ -1,5 +1,6 @@
 package com.silas.screenrecorder.ui.gallery
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,13 +12,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.silas.screenrecorder.data.RecordingPreviewLoader
 import com.silas.screenrecorder.data.RecordingsRepository
+import com.silas.screenrecorder.ui.settings.SettingsActivity
 import com.silas.screenrecorder.ui.theme.SettingsTheme
 
 class GalleryActivity : ComponentActivity() {
     private val viewModel: GalleryViewModel by viewModels {
         viewModelFactory {
             initializer {
-                GalleryViewModel(RecordingsRepository.create(applicationContext), RecordingPreviewLoader())
+                GalleryViewModel(RecordingsRepository.create(applicationContext), RecordingPreviewLoader(applicationContext))
             }
         }
     }
@@ -38,6 +40,7 @@ class GalleryActivity : ComponentActivity() {
                     onDeleteFailureShown = viewModel::onDeleteFailureShown,
                     onQueryChange = viewModel::onQueryChange,
                     onSortChange = viewModel::onSortChange,
+                    onOpenSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
                     onBack = ::finish,
                 )
             }

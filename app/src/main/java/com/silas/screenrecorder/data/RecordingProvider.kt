@@ -15,7 +15,7 @@ class RecordingProvider : ContentProvider() {
 
     private fun resolve(uri: Uri): File {
         val context = context ?: throw FileNotFoundException("URI inválida")
-        val root = RecordingsRepository.directoryFor(context)
+        val root = AppFolderStore.defaultDirectory(context)
         return RecordingPaths.resolve(root, uri.lastPathSegment)
             ?: throw FileNotFoundException("Arquivo fora da galeria")
     }

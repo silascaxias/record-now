@@ -2,138 +2,114 @@ package com.silas.screenrecorder.data
 
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
+import com.silas.screenrecorder.testutil.FailingRecordingStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.util.Calendar
+import java.io.IOException
+import java.util.Date
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecordingsRepositoryTest {
     @get:Rule val folder = TemporaryFolder()
 
-    private val directory by lazy { File(folder.root, "Recordings") }
-    private val repository by lazy { RecordingsRepository(directory, UnconfinedTestDispatcher()) }
+    private val metadata = RecordingMetadata(VideoQuality.P720, AudioMode.NONE)
+    private val defaultDirectory by lazy { File(folder.root, "default") }
+    private val defaultStore by lazy { AppFolderStore(defaultDirectory, UnconfinedTestDispatcher()) }
 
-    private fun video(name: String, modified: Long, content: String = "x"): File =
-        File(directory, name).apply {
-            directory.mkdirs()
+    private fun repository(current: RecordingStore = defaultStore) =
+        RecordingsRepository(currentStore = { current }, fallbackStore = defaultStore)
+
+    private fun video(name: String, modified: Long, content: String = "x") =
+        File(defaultDirectory, name).apply {
+            defaultDirectory.mkdirs()
             writeText(content)
             setLastModified(modified)
         }
 
     @Test
-    fun `listing a folder that does not exist yet returns nothing`() = runTest {
+    fun `recordings are listed newest first with their metadata`() = runTest {
+        video("old.mp4", modified = 1_000_000)
+        val newer = video("new.mp4", modified = 3_000_000)
+        defaultStore.publish(newer, metadata)
+
+        val recordings = repository().list()
+
+        assertEquals(listOf("new.mp4", "old.mp4"), recordings.map { it.name })
+        assertEquals(metadata, recordings.first().metadata)
+        assertEquals(null, recordings.last().metadata)
+    }
+
+    @Test
+    fun `an unreadable folder is reported, not hidden as an empty list`() = runTest {
+        val result = runCatching { repository(FailingRecordingStore()).list() }
+
+        assertTrue(result.exceptionOrNull() is FolderUnavailableException)
+    }
+
+    @Test
+    fun `deleting a recording removes it`() = runTest {
+        video("clip.mp4", modified = 1_000_000)
+        val repository = repository()
+
+        assertTrue(repository.delete(repository.list().single()))
+
         assertEquals(emptyList<Recording>(), repository.list())
     }
 
     @Test
-    fun `the newest recording comes first`() = runTest {
-        video("old.mp4", modified = 1_000_000)
-        video("new.mp4", modified = 3_000_000)
-        video("middle.mp4", modified = 2_000_000)
+    fun `a finished recording is stored in the chosen folder`() = runTest {
+        val temporary = defaultStore.newTemporaryFile(Date()).apply { writeText("video") }
 
-        assertEquals(listOf("new.mp4", "middle.mp4", "old.mp4"), repository.list().map { it.name })
+        val outcome = repository().publish(temporary, metadata)
+
+        assertEquals(PublishOutcome.Saved(temporary.name), outcome)
     }
 
     @Test
-    fun `only mp4 files are listed`() = runTest {
-        video("clip.mp4", modified = 1_000_000)
-        video("notes.txt", modified = 2_000_000)
-        File(directory, "folder.mp4").mkdirs()
+    fun `when the chosen folder fails the recording is kept in the default folder`() = runTest {
+        val pending = folder.newFolder("pending")
+        val temporary = File(pending, "Gravação_x.mp4").apply { writeText("video") }
 
-        assertEquals(listOf("clip.mp4"), repository.list().map { it.name })
+        val outcome = repository(FailingRecordingStore()).publish(temporary, metadata)
+
+        assertEquals(PublishOutcome.SavedInDefaultFolder("Gravação_x.mp4"), outcome)
+        assertEquals("video", File(defaultDirectory, "Gravação_x.mp4").readText())
+        assertFalse(temporary.exists())
     }
 
     @Test
-    fun `a listed recording carries its size and modification time`() = runTest {
-        video("clip.mp4", modified = 5_000_000, content = "abcd")
+    fun `when even the default folder fails the file is not lost`() = runTest {
+        val temporary = folder.newFile("Gravação_y.mp4").apply { writeText("video") }
+        val failingDefault = FailingRecordingStore(isDefault = true)
+        val repository = RecordingsRepository(currentStore = { failingDefault }, fallbackStore = failingDefault)
 
-        val recording = repository.list().single()
+        val outcome = repository.publish(temporary, metadata)
 
-        assertEquals(4L, recording.sizeBytes)
-        assertEquals(5_000_000L, recording.lastModified)
+        assertEquals(PublishOutcome.NotSaved, outcome)
+        assertTrue(temporary.exists())
     }
 
     @Test
-    fun `deleting removes the file and reports success`() = runTest {
-        val file = video("clip.mp4", modified = 1_000_000)
-
-        val deleted = repository.delete(repository.list().single())
-
-        assertTrue(deleted)
-        assertFalse(file.exists())
-    }
-
-    @Test
-    fun `deleting a file that is already gone reports failure`() = runTest {
-        val recording = run {
-            video("clip.mp4", modified = 1_000_000)
-            repository.list().single()
+    fun `the default folder is not tried twice`() = runTest {
+        val temporary = folder.newFile("Gravação_z.mp4").apply { writeText("video") }
+        var attempts = 0
+        val counting = object : RecordingStore by FailingRecordingStore(isDefault = true) {
+            override suspend fun publish(temporary: File, metadata: RecordingMetadata): String {
+                attempts++
+                throw IOException("no space")
+            }
         }
-        recording.file.delete()
 
-        assertFalse(repository.delete(recording))
-    }
+        RecordingsRepository(currentStore = { counting }, fallbackStore = counting).publish(temporary, metadata)
 
-    @Test
-    fun `a new output file is created inside a folder that is made on demand`() {
-        val calendar = Calendar.getInstance().apply { set(2026, Calendar.OCTOBER, 14, 9, 5, 7) }
-
-        val output = repository.newOutputFile(calendar.time)
-
-        assertEquals(directory, output.parentFile)
-        assertTrue(directory.isDirectory)
-        assertEquals("Gravação_2026-10-14_09-05-07.mp4", output.name)
-    }
-
-    @Test
-    fun `metadata written for a recording is listed with it`() = runTest {
-        val file = video("clip.mp4", modified = 1_000_000)
-        val metadata = RecordingMetadata(VideoQuality.P1080, AudioMode.DEVICE)
-
-        repository.writeMetadata(file, metadata)
-
-        assertEquals(metadata, repository.list().single().metadata)
-    }
-
-    @Test
-    fun `a recording without metadata lists none`() = runTest {
-        video("clip.mp4", modified = 1_000_000)
-
-        assertNull(repository.list().single().metadata)
-    }
-
-    @Test
-    fun `a damaged metadata file is ignored instead of failing the listing`() = runTest {
-        val file = video("clip.mp4", modified = 1_000_000)
-        RecordingMetadata.fileFor(file).writeText("quality=???")
-
-        assertNull(repository.list().single().metadata)
-    }
-
-    @Test
-    fun `the metadata file is not listed as a recording`() = runTest {
-        val file = video("clip.mp4", modified = 1_000_000)
-        repository.writeMetadata(file, RecordingMetadata(VideoQuality.P720, AudioMode.NONE))
-
-        assertEquals(listOf("clip.mp4"), repository.list().map { it.name })
-    }
-
-    @Test
-    fun `deleting a recording also deletes its metadata`() = runTest {
-        val file = video("clip.mp4", modified = 1_000_000)
-        repository.writeMetadata(file, RecordingMetadata(VideoQuality.P720, AudioMode.MIC))
-
-        repository.delete(repository.list().single())
-
-        assertFalse(RecordingMetadata.fileFor(file).exists())
+        assertEquals(1, attempts)
     }
 }

@@ -1,6 +1,7 @@
 package com.silas.screenrecorder.ui.gallery
 
 import com.silas.screenrecorder.data.RecordingsRepository
+import com.silas.screenrecorder.testutil.FailingRecordingStore
 import com.silas.screenrecorder.testutil.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -17,7 +18,7 @@ class GalleryViewModelTest {
 
     private val directory by lazy { File(folder.root, "Recordings").apply { mkdirs() } }
     private val viewModel by lazy {
-        GalleryViewModel(RecordingsRepository(directory, mainRule.dispatcher))
+        GalleryViewModel(RecordingsRepository.forFolder(directory, mainRule.dispatcher))
     }
 
     private fun video(name: String, modified: Long, content: String = "x") =
@@ -126,6 +127,26 @@ class GalleryViewModelTest {
         assertEquals("keep", state.query)
         assertEquals(RecordingSort.Oldest, state.sort)
         assertEquals(listOf("keep.mp4"), state.recordings.map { it.name })
+    }
+
+    @Test
+    fun `a folder that cannot be read is flagged instead of shown as empty`() = runTest(mainRule.dispatcher) {
+        val unreadable = RecordingsRepository(currentStore = { FailingRecordingStore() }, fallbackStore = FailingRecordingStore(isDefault = true))
+        val viewModel = GalleryViewModel(unreadable)
+
+        viewModel.refresh()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.folderUnavailable)
+        assertFalse(state.isLoading)
+        assertTrue(state.recordings.isEmpty())
+    }
+
+    @Test
+    fun `a readable folder is not flagged`() = runTest(mainRule.dispatcher) {
+        viewModel.refresh()
+
+        assertFalse(viewModel.uiState.value.folderUnavailable)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.silas.screenrecorder.data
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import androidx.collection.LruCache
@@ -22,8 +23,10 @@ fun interface PreviewSource {
  * a time so opening a long list does not starve the device, and results are cached.
  */
 class RecordingPreviewLoader(
+    context: Context,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : PreviewSource {
+    private val appContext = context.applicationContext
     private val permits = Semaphore(MAX_PARALLEL_DECODES)
     private val cache = object : LruCache<String, RecordingPreview>(CACHE_BYTES) {
         override fun sizeOf(key: String, value: RecordingPreview): Int =
@@ -31,7 +34,7 @@ class RecordingPreviewLoader(
     }
 
     override suspend fun load(recording: Recording): RecordingPreview {
-        val key = "${recording.file.path}|${recording.lastModified}|${recording.sizeBytes}"
+        val key = "${recording.id}|${recording.lastModified}|${recording.sizeBytes}"
         cache[key]?.let { return it }
         return permits.withPermit {
             cache[key] ?: withContext(io) { decode(recording) }?.also { cache.put(key, it) }
@@ -43,7 +46,11 @@ class RecordingPreviewLoader(
     private fun decode(recording: Recording): RecordingPreview? {
         val retriever = MediaMetadataRetriever()
         return try {
-            retriever.setDataSource(recording.file.path)
+            if (recording.isDocument()) {
+                retriever.setDataSource(appContext, recording.contentUri())
+            } else {
+                retriever.setDataSource(recording.id)
+            }
             val duration = retriever
                 .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
                 ?.toLongOrNull() ?: 0L

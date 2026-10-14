@@ -2,6 +2,7 @@ package com.silas.screenrecorder.ui.gallery
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.silas.screenrecorder.data.FolderUnavailableException
 import com.silas.screenrecorder.data.PreviewSource
 import com.silas.screenrecorder.data.Recording
 import com.silas.screenrecorder.data.RecordingPreview
@@ -22,6 +23,8 @@ data class GalleryUiState(
     val totalCount: Int = 0,
     val totalBytes: Long = 0,
     val storage: StorageInfo? = null,
+    /** The chosen folder cannot be read (deleted, or access revoked). */
+    val folderUnavailable: Boolean = false,
     val query: String = "",
     val sort: RecordingSort = RecordingSort.Newest,
     val isLoading: Boolean = true,
@@ -32,7 +35,11 @@ class GalleryViewModel(
     private val repository: RecordingsRepository,
     private val previews: PreviewSource = PreviewSource { RecordingPreview(durationMillis = 0, thumbnail = null) },
 ) : ViewModel() {
-    private data class Loaded(val recordings: List<Recording>, val storage: StorageInfo)
+    private data class Loaded(
+        val recordings: List<Recording>,
+        val storage: StorageInfo?,
+        val unavailable: Boolean = false,
+    )
 
     private val loaded = MutableStateFlow<Loaded?>(null)
     private val query = MutableStateFlow("")
@@ -46,6 +53,7 @@ class GalleryViewModel(
             totalCount = all.size,
             totalBytes = all.sumOf { it.sizeBytes },
             storage = loaded?.storage,
+            folderUnavailable = loaded?.unavailable == true,
             query = query,
             sort = sort,
             isLoading = loaded == null,
@@ -74,6 +82,10 @@ class GalleryViewModel(
     fun onDeleteFailureShown() = deleteFailed.update { false }
 
     private suspend fun load() {
-        loaded.value = Loaded(repository.list(), repository.storage())
+        loaded.value = try {
+            Loaded(repository.list(), repository.storage())
+        } catch (_: FolderUnavailableException) {
+            Loaded(recordings = emptyList(), storage = null, unavailable = true)
+        }
     }
 }

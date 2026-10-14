@@ -4,7 +4,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-enum class RecordingState { Idle, Starting, Recording, Paused }
+enum class RecordingState { Idle, Starting, Recording, Paused, Saving }
 
 /**
  * Process-wide recording state. The service and the UI live in the same process, so a flow

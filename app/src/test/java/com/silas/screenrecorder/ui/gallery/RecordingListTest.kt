@@ -3,12 +3,11 @@ package com.silas.screenrecorder.ui.gallery
 import com.silas.screenrecorder.data.Recording
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.io.File
 
 class RecordingListTest {
 
     private fun recording(name: String, modified: Long = 0, size: Long = 0) =
-        Recording(File(name), name, modified, size)
+        Recording(id = name, name = name, lastModified = modified, sizeBytes = size)
 
     @Test
     fun `durations under an hour are shown as minutes and seconds with leading zeros`() {

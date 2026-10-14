@@ -29,6 +29,26 @@ internal class RecordingNotifications(private val context: Context) {
 
     fun updateCountdown(remaining: Int) = manager.notify(NOTIFICATION_ID, buildCountdown(remaining))
 
+    /** Shown while a finished recording is copied to its folder; there is nothing to press. */
+    @Suppress("DEPRECATION")
+    fun updateSaving() {
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, CHANNEL_ID)
+        } else {
+            Notification.Builder(context)
+        }
+        manager.notify(
+            NOTIFICATION_ID,
+            builder
+                .setSmallIcon(R.drawable.ic_launcher)
+                .setContentTitle(context.getString(R.string.notification_title_saving))
+                .setContentText(context.getString(R.string.notification_text_saving))
+                .setOngoing(true)
+                .setCategory(Notification.CATEGORY_SERVICE)
+                .build(),
+        )
+    }
+
     /** Shown while the countdown runs; its only action cancels the start. */
     @Suppress("DEPRECATION")
     fun buildCountdown(remaining: Int): Notification {

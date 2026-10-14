@@ -47,6 +47,9 @@
     <string name="action_resume">Retomar</string>
     <string name="action_stop">Parar</string>
 
+    <string name="overlay_controls_description">Controles da gravação</string>
+    <string name="overlay_pause_description">Pausar gravação</string>
+    <string name="overlay_resume_description">Retomar gravação</string>
     <string name="overlay_stop_description">Parar gravação</string>
 
     <!-- Service errors and results -->

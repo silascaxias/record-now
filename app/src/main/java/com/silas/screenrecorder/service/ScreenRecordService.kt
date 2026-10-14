@@ -33,7 +33,7 @@ class ScreenRecordService : Service() {
     private val recordings by lazy { RecordingsRepository.create(this) }
 
     private var engine: RecorderEngine? = null
-    private var overlay: OverlayStopButton? = null
+    private var overlay: OverlayControls? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -86,7 +86,11 @@ class ScreenRecordService : Service() {
             engine = recorder
             RecordingStateHolder.update(RecordingState.Recording)
             if (intent.getBooleanExtra(EXTRA_OVERLAY, false) && Settings.canDrawOverlays(this)) {
-                overlay = OverlayStopButton(this) { engine?.requestStop() }.also { it.show() }
+                overlay = OverlayControls(
+                    context = this,
+                    onTogglePause = { setPaused(RecordingStateHolder.state.value != RecordingState.Paused) },
+                    onStop = { engine?.requestStop() },
+                ).also { it.show() }
             }
             notifications.update(paused = false)
             encodeInBackground(recorder, output)
@@ -120,6 +124,7 @@ class ScreenRecordService : Service() {
         recorder.setPaused(value)
         RecordingStateHolder.update(if (value) RecordingState.Paused else RecordingState.Recording)
         notifications.update(paused = value)
+        overlay?.setPaused(value)
     }
 
     private fun beginForeground(audioMode: AudioMode) {

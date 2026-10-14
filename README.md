@@ -15,13 +15,33 @@ certificados, credenciais ou identidade do aplicativo analisado.
 
 ## Compilar
 
-Use JDK 17 ou superior e Android SDK 35:
+Use JDK 17 ou superior e Android SDK 36 (`compileSdk 36`, `targetSdk 35`):
 
 ```powershell
 ./gradlew.bat assembleDebug
+./gradlew.bat testDebugUnitTest lintDebug
 ```
 
 O APK de depuração é gerado em `app/build/outputs/apk/debug/`.
+
+As versões do Compose e do AndroidX estão fixadas no catálogo
+`gradle/libs.versions.toml` nas últimas que funcionam com o AGP 8.13. As
+versões mais novas exigem AGP 9.1+ e `compileSdk 37`.
+
+## Arquitetura
+
+Kotlin, um único módulo `:app`, UI em Jetpack Compose (Material 3) e injeção de
+dependências manual. Pacotes em `com.silas.screenrecorder`:
+
+| Pacote | Responsabilidade |
+| --- | --- |
+| `recording/` | Núcleo de gravação sem UI: `RecorderEngine` (orquestra), `VideoEncoder`, `AudioCapture`, `MuxerSink`, `PauseClock`, `CaptureSizeCalculator` e as configurações `VideoQuality`/`AudioMode`. |
+| `service/` | `ScreenRecordService` (foreground service), notificação, botão flutuante e `RecordingStateHolder`, o `StateFlow` com o estado da gravação lido pela UI. |
+| `data/` | `RecordingsRepository` (listar, apagar, nomear arquivos), `RecordingProvider` (ContentProvider somente leitura) e a validação de caminhos. |
+| `ui/home`, `ui/gallery` | Telas Compose com seus `ViewModel`s. `RecordingStarter` cuida de permissões e do consentimento de captura. |
+
+O motor de gravação roda o loop de codificação em uma `suspend fun` (`RecorderEngine.encode`)
+em uma thread dedicada; o serviço é dono do escopo de coroutines e o cancela em `onDestroy`.
 
 ## Limites
 

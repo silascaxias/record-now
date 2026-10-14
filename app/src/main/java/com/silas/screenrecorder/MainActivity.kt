@@ -12,15 +12,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.silas.screenrecorder.data.SettingsRepository
 import com.silas.screenrecorder.ui.gallery.GalleryActivity
 import com.silas.screenrecorder.ui.home.HomeScreen
 import com.silas.screenrecorder.ui.home.HomeViewModel
 import com.silas.screenrecorder.ui.home.RecordingStarter
 import com.silas.screenrecorder.ui.settings.SettingsActivity
-import com.silas.screenrecorder.ui.theme.RecordNowTheme
+import com.silas.screenrecorder.ui.theme.SettingsTheme
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: HomeViewModel by viewModels()
+    private val viewModel: HomeViewModel by viewModels {
+        viewModelFactory {
+            initializer { HomeViewModel(settings = SettingsRepository.create(applicationContext)) }
+        }
+    }
     private val starter = RecordingStarter(this) { viewModel.uiState.value }
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -30,7 +37,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         requestNotificationPermission()
         setContent {
-            RecordNowTheme {
+            SettingsTheme {
                 val state by viewModel.uiState.collectAsState()
                 HomeScreen(
                     state = state,

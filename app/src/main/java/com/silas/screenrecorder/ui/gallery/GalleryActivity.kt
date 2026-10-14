@@ -11,7 +11,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.silas.screenrecorder.data.RecordingPreviewLoader
 import com.silas.screenrecorder.data.RecordingsRepository
-import com.silas.screenrecorder.ui.theme.RecordNowTheme
+import com.silas.screenrecorder.ui.theme.SettingsTheme
 
 class GalleryActivity : ComponentActivity() {
     private val viewModel: GalleryViewModel by viewModels {
@@ -26,7 +26,7 @@ class GalleryActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            RecordNowTheme {
+            SettingsTheme {
                 val state by viewModel.uiState.collectAsState()
                 GalleryScreen(
                     state = state,

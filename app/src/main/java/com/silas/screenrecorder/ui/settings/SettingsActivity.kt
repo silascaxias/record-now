@@ -12,7 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.silas.screenrecorder.data.SettingsRepository
-import com.silas.screenrecorder.ui.theme.RecordNowTheme
+import com.silas.screenrecorder.ui.theme.SettingsTheme
 
 class SettingsActivity : ComponentActivity() {
     private val viewModel: SettingsViewModel by viewModels {
@@ -26,7 +26,7 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         val version = versionName()
         setContent {
-            RecordNowTheme {
+            SettingsTheme {
                 val settings by viewModel.uiState.collectAsState()
                 SettingsScreen(
                     settings = settings,

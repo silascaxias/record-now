@@ -3,7 +3,17 @@ package com.silas.screenrecorder.data
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
 
-enum class ThemeMode { System, Light, Dark }
+enum class ThemeMode {
+    System,
+    Light,
+    Dark;
+
+    fun isDark(systemIsDark: Boolean): Boolean = when (this) {
+        System -> systemIsDark
+        Light -> false
+        Dark -> true
+    }
+}
 
 /** Everything the user can configure; the defaults are what a fresh install uses. */
 data class AppSettings(

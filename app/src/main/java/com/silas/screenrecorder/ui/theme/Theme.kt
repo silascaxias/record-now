@@ -5,7 +5,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import com.silas.screenrecorder.data.SettingsRepository
+import com.silas.screenrecorder.data.ThemeMode
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 private val LightColors = lightColorScheme(
     primary = Color(0xFF5B34C6),
@@ -50,6 +58,18 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun RecordNowTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (darkTheme) DarkColors else LightColors, content = content)
+fun RecordNowTheme(themeMode: ThemeMode = ThemeMode.System, content: @Composable () -> Unit) {
+    val dark = themeMode.isDark(systemIsDark = isSystemInDarkTheme())
+    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+}
+
+/** The app theme following the mode chosen in the settings, updating as soon as it changes. */
+@Composable
+fun SettingsTheme(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    val modes = remember(context) {
+        SettingsRepository.create(context).settings.map { it.themeMode }.distinctUntilChanged()
+    }
+    val themeMode by modes.collectAsState(initial = ThemeMode.System)
+    RecordNowTheme(themeMode, content)
 }

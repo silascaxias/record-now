@@ -3,6 +3,7 @@ package com.silas.screenrecorder.ui.home
 import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.silas.screenrecorder.data.SettingsRepository
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
 import com.silas.screenrecorder.service.RecordingState
@@ -11,8 +12,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val quality: VideoQuality = VideoQuality.P720,
@@ -32,6 +35,7 @@ data class HomeUiState(
 class HomeViewModel(
     recordingState: StateFlow<RecordingState> = RecordingStateHolder.state,
     deviceAudioSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
     private val audioModes = buildList {
         add(AudioMode.NONE)
@@ -40,21 +44,65 @@ class HomeViewModel(
     }
     private val options = MutableStateFlow(HomeUiState(audioModes = audioModes))
 
+    /** Set once the user changes something, so a late read of the saved choices cannot undo it. */
+    private var touched = false
+
+    init {
+        viewModelScope.launch { restoreSavedChoices() }
+    }
+
     val uiState: StateFlow<HomeUiState> = combine(options, recordingState) { options, recording ->
         options.copy(recordingState = recording)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), options.value)
 
-    fun onQualityChange(quality: VideoQuality) = options.update { it.copy(quality = quality) }
+    fun onQualityChange(quality: VideoQuality) = change { it.copy(quality = quality) }
 
-    fun onAudioModeChange(mode: AudioMode) = options.update { it.copy(audioMode = mode) }
+    fun onAudioModeChange(mode: AudioMode) = change { it.copy(audioMode = mode) }
 
     /** A floating button and a clean screen contradict each other, so turning one on turns the other off. */
-    fun onOverlayChange(show: Boolean) = options.update {
+    fun onOverlayChange(show: Boolean) = change {
         it.copy(showOverlay = show, cleanScreen = if (show) false else it.cleanScreen)
     }
 
-    fun onCleanScreenChange(enabled: Boolean) = options.update {
+    fun onCleanScreenChange(enabled: Boolean) = change {
         it.copy(cleanScreen = enabled, showOverlay = if (enabled) false else it.showOverlay)
+    }
+
+    private fun change(transform: (HomeUiState) -> HomeUiState) {
+        touched = true
+        options.update(transform)
+        saveChoices(options.value)
+    }
+
+    private suspend fun restoreSavedChoices() {
+        val saved = settings.settings.first()
+        if (!saved.rememberChoices || touched) return
+        options.update {
+            it.copy(
+                quality = saved.quality,
+                audioMode = saved.audioMode.takeIf { mode -> mode in audioModes } ?: AudioMode.NONE,
+                cleanScreen = saved.cleanScreen,
+                showOverlay = saved.showOverlay,
+            )
+        }
+    }
+
+    /** Saved only while "remember my choices" is on, checked at the moment of writing. */
+    private fun saveChoices(choices: HomeUiState) {
+        viewModelScope.launch {
+            settings.update { current ->
+                if (!current.rememberChoices) {
+                    current
+                } else {
+                    current.copy(
+                        quality = choices.quality,
+                        audioMode = choices.audioMode,
+                        cleanScreen = choices.cleanScreen,
+                        showOverlay = choices.showOverlay,
+                    )
+                }
+            }
+        }
     }
 
     private companion object {

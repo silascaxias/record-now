@@ -1,0 +1,40 @@
+package com.silas.screenrecorder.ui.gallery
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.silas.screenrecorder.data.RecordingsRepository
+import com.silas.screenrecorder.ui.theme.RecordNowTheme
+
+class GalleryActivity : ComponentActivity() {
+    private val viewModel: GalleryViewModel by viewModels {
+        viewModelFactory {
+            initializer { GalleryViewModel(RecordingsRepository.create(applicationContext)) }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            RecordNowTheme {
+                val state by viewModel.uiState.collectAsState()
+                GalleryScreen(
+                    state = state,
+                    onResume = viewModel::refresh,
+                    onPlay = ::playRecording,
+                    onShare = ::shareRecording,
+                    onDelete = viewModel::delete,
+                    onDeleteFailureShown = viewModel::onDeleteFailureShown,
+                    onBack = ::finish,
+                )
+            }
+        }
+    }
+}

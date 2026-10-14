@@ -1,0 +1,98 @@
+package com.silas.screenrecorder.ui.home
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.projection.MediaProjectionConfig
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import com.silas.screenrecorder.R
+import com.silas.screenrecorder.recording.AudioMode
+import com.silas.screenrecorder.service.ScreenRecordService
+
+/**
+ * Walks through everything that must be granted before recording: microphone, overlay and
+ * the system's screen-capture consent, then starts the service. Must be created while the
+ * activity is being constructed, because result launchers cannot be registered later.
+ */
+class RecordingStarter(
+    private val activity: ComponentActivity,
+    private val currentOptions: () -> HomeUiState,
+) {
+    private val audioPermission = activity.registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) start() else toast(R.string.toast_audio_needs_microphone, Toast.LENGTH_LONG)
+    }
+
+    private val screenCapture = activity.registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+        ::onCaptureResult,
+    )
+
+    fun start() {
+        val options = currentOptions()
+        if (options.isRecording) {
+            toast(R.string.toast_already_recording, Toast.LENGTH_SHORT)
+            return
+        }
+        if (options.audioMode != AudioMode.NONE && !hasMicrophonePermission()) {
+            audioPermission.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        if (options.showOverlay && !Settings.canDrawOverlays(activity)) {
+            toast(R.string.toast_overlay_permission, Toast.LENGTH_LONG)
+            activity.startActivity(
+                Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:${activity.packageName}".toUri()),
+            )
+            return
+        }
+        screenCapture.launch(captureConsentIntent())
+    }
+
+    fun stop() {
+        activity.startService(ScreenRecordService.command(activity, ScreenRecordService.ACTION_STOP))
+    }
+
+    private fun onCaptureResult(result: ActivityResult) {
+        val data = result.data
+        if (result.resultCode != Activity.RESULT_OK || data == null) {
+            toast(R.string.toast_capture_denied, Toast.LENGTH_SHORT)
+            return
+        }
+        val options = currentOptions()
+        val intent = ScreenRecordService.startIntent(
+            context = activity,
+            resultCode = result.resultCode,
+            resultData = data,
+            quality = options.quality,
+            audioMode = options.audioMode,
+            showOverlay = options.showOverlay,
+        )
+        ContextCompat.startForegroundService(activity, intent)
+    }
+
+    private fun captureConsentIntent(): Intent {
+        val manager = activity.getSystemService(MediaProjectionManager::class.java)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+        } else {
+            manager.createScreenCaptureIntent()
+        }
+    }
+
+    private fun hasMicrophonePermission() =
+        activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    private fun toast(@StringRes message: Int, duration: Int) =
+        Toast.makeText(activity, message, duration).show()
+}

@@ -8,13 +8,12 @@ import java.nio.ByteBuffer
 
 /**
  * MP4 writer shared by the video and audio tracks of the encode loop. It starts once every
- * expected track has been added and shifts timestamps so each track begins at zero with
- * paused time removed.
+ * expected track has been added; each track's timestamps go through a [TrackTimeline].
  */
 internal class MuxerSink(file: File, private val expectAudio: Boolean) {
     private val muxer = MediaMuxer(file.absolutePath, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
     private val trackIndex = mutableMapOf<Track, Int>()
-    private val originUs = mutableMapOf<Track, Long>()
+    private val timelines = Track.entries.associateWith { TrackTimeline() }
     private var started = false
 
     @Synchronized
@@ -27,12 +26,12 @@ internal class MuxerSink(file: File, private val expectAudio: Boolean) {
         }
     }
 
+    /** [pausedUs] is the paused time to remove; pass 0 when the encoder input already excludes it. */
     @Synchronized
     fun write(track: Track, data: ByteBuffer, source: MediaCodec.BufferInfo, pausedUs: Long) {
         if (!started) return
-        val origin = originUs.getOrPut(track) { source.presentationTimeUs }
         val adjusted = MediaCodec.BufferInfo().apply {
-            set(source.offset, source.size, maxOf(0, source.presentationTimeUs - origin - pausedUs), source.flags)
+            set(source.offset, source.size, timelines.getValue(track).map(source.presentationTimeUs, pausedUs), source.flags)
         }
         muxer.writeSampleData(trackIndex.getValue(track), data, adjusted)
     }

@@ -38,7 +38,7 @@ class RecorderEngine(
         muxer = MuxerSink(config.output, expectAudio = config.audioMode != AudioMode.NONE)
         val videoEncoder = VideoEncoder(config.size, config.bitrate).also { video = it }
         if (config.audioMode != AudioMode.NONE) {
-            audio = AudioCapture.create(appContext, projection, config.audioMode)
+            audio = AudioCapture.create(appContext, projection, config.audioMode, ::audioClockMicros)
         }
 
         projection.registerCallback(object : MediaProjection.Callback() {
@@ -54,14 +54,28 @@ class RecorderEngine(
         running.set(true)
     }
 
+    /**
+     * The clock and the flag change in an order that never lets the encode thread see the new
+     * flag with the old paused total: a sample written in between would get a wrong timestamp.
+     */
     fun setPaused(value: Boolean) {
         if (!running.get() || paused.get() == value) return
-        paused.set(value)
-        if (value) pauseClock.begin() else pauseClock.end()
+        if (value) {
+            pauseClock.begin()
+            paused.set(true)
+        } else {
+            pauseClock.end()
+            paused.set(false)
+            video?.requestKeyFrame()
+        }
     }
 
     fun requestStop() {
-        if (running.compareAndSet(true, false) && paused.getAndSet(false)) pauseClock.end()
+        if (!running.compareAndSet(true, false)) return
+        if (paused.get()) {
+            pauseClock.end()
+            paused.set(false)
+        }
     }
 
     /** Releases partially prepared resources when [start] fails. */
@@ -131,16 +145,22 @@ class RecorderEngine(
             if (index < 0) continue
             val data = codec.getOutputBuffer(index)
             val isConfig = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
-            if (!isConfig && info.size > 0 && data != null && !paused.get()) {
+            // Audio already left the paused time out of its timestamps and may still be draining
+            // sound captured before the pause; only video is dropped while paused.
+            val keep = track == Track.AUDIO || !paused.get()
+            if (!isConfig && info.size > 0 && data != null && keep) {
                 data.position(info.offset)
                 data.limit(info.offset + info.size)
-                sink.write(track, data, info, pauseClock.totalMicros())
+                val pausedUs = if (track == Track.VIDEO) pauseClock.totalMicros() else 0L
+                sink.write(track, data, info, pausedUs)
             }
             val endOfStream = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
             codec.releaseOutputBuffer(index, false)
             if (endOfStream) return true
         }
     }
+
+    private fun audioClockMicros(): Long = System.nanoTime() / 1_000 - pauseClock.totalMicros()
 
     /** Order matters: stop producing frames, then the codecs, then close the file. */
     private fun releaseAll() {

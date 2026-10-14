@@ -14,11 +14,15 @@ import android.media.MediaFormat
 import android.media.MediaRecorder
 import android.media.projection.MediaProjection
 import android.os.Build
+import java.nio.ByteBuffer
 
 /** Microphone or playback capture, encoded to AAC. */
 internal class AudioCapture private constructor(
     private val record: AudioRecord,
     val codec: MediaCodec,
+    /** Time stamped on audio going into the encoder; it must not include paused time. */
+    private val clockMicros: () -> Long,
+    private val discardBuffer: ByteBuffer,
 ) {
     fun start() {
         codec.start()
@@ -31,9 +35,15 @@ internal class AudioCapture private constructor(
 
     /**
      * Queues one input buffer to the encoder and returns true once the end-of-stream marker
-     * has been queued. While [paused], empty buffers keep the encoder moving without sound.
+     * has been queued. While [paused] nothing is queued: what the microphone captures is
+     * dropped, so the encoder never sees a gap or a timestamp that moves backwards.
      */
     fun feed(end: Boolean, paused: Boolean): Boolean {
+        if (paused && !end) {
+            discardBuffer.clear()
+            record.read(discardBuffer, discardBuffer.capacity(), AudioRecord.READ_NON_BLOCKING)
+            return false
+        }
         val index = codec.dequeueInputBuffer(DEQUEUE_TIMEOUT_US)
         if (index < 0) return false
         val input = codec.getInputBuffer(index)
@@ -48,7 +58,7 @@ internal class AudioCapture private constructor(
             return true
         }
         var read = record.read(input, input.remaining(), AudioRecord.READ_NON_BLOCKING)
-        if (read < 0 || paused) read = 0
+        if (read < 0) read = 0
         codec.queueInputBuffer(index, 0, read, nowMicros(), 0)
         return false
     }
@@ -59,7 +69,7 @@ internal class AudioCapture private constructor(
         runCatching { record.release() }
     }
 
-    private fun nowMicros() = System.nanoTime() / 1_000
+    private fun nowMicros() = clockMicros()
 
     companion object {
         private const val SAMPLE_RATE = 44_100
@@ -68,7 +78,12 @@ internal class AudioCapture private constructor(
         private const val MIN_BUFFER_BYTES = 16_384
         private const val DEQUEUE_TIMEOUT_US = 10_000L
 
-        fun create(context: Context, projection: MediaProjection, mode: AudioMode): AudioCapture {
+        fun create(
+            context: Context,
+            projection: MediaProjection,
+            mode: AudioMode,
+            clockMicros: () -> Long,
+        ): AudioCapture {
             require(mode != AudioMode.NONE)
             if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
                 throw RecordingException.AudioPermissionMissing()
@@ -93,7 +108,7 @@ internal class AudioCapture private constructor(
             }
             try {
                 if (record.state != AudioRecord.STATE_INITIALIZED) throw RecordingException.AudioCaptureUnavailable()
-                return AudioCapture(record, createAacEncoder(bufferSize))
+                return AudioCapture(record, createAacEncoder(bufferSize), clockMicros, ByteBuffer.allocateDirect(bufferSize))
             } catch (error: Throwable) {
                 record.release()
                 throw error

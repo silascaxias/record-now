@@ -3,6 +3,7 @@ package com.silas.screenrecorder.recording
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
+import android.os.Bundle
 import android.view.Surface
 
 /** H.264 encoder fed by the surface that the virtual display draws into. */
@@ -29,6 +30,13 @@ internal class VideoEncoder(size: CaptureSize, bitrate: Int) {
     fun start() = codec.start()
 
     fun signalEndOfInput() = codec.signalEndOfInputStream()
+
+    /** Asks for a key frame so playback can start cleanly right after a pause. */
+    fun requestKeyFrame() {
+        runCatching {
+            codec.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0) })
+        }
+    }
 
     fun release() {
         runCatching { inputSurface.release() }

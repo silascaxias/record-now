@@ -41,7 +41,7 @@
             android:stopWithTask="false" />
 
         <provider
-            android:name=".RecordingProvider"
+            android:name=".data.RecordingProvider"
             android:authorities="${applicationId}.files"
             android:exported="false"
             android:grantUriPermissions="true" />

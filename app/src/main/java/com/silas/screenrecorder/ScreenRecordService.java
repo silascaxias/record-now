@@ -56,9 +56,7 @@ public final class ScreenRecordService extends Service implements RecorderEngine
     static boolean isPaused() { return paused; }
 
     static File recordingsDir(Context context) {
-        File base = context.getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES);
-        if (base == null) base = new File(context.getFilesDir(), "movies");
-        File dir = new File(base, "Recordings");
+        File dir = com.silas.screenrecorder.data.RecordingsRepository.directoryFor(context);
         if (!dir.exists()) dir.mkdirs();
         return dir;
     }

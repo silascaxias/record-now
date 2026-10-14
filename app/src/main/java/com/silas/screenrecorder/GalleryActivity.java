@@ -15,6 +15,8 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.silas.screenrecorder.data.RecordingProvider;
+
 import java.io.File;
 import java.text.DateFormat;
 import java.util.ArrayList;

@@ -27,6 +27,29 @@ internal class RecordingNotifications(private val context: Context) {
 
     fun update(paused: Boolean) = manager.notify(NOTIFICATION_ID, build(paused))
 
+    fun updateCountdown(remaining: Int) = manager.notify(NOTIFICATION_ID, buildCountdown(remaining))
+
+    /** Shown while the countdown runs; its only action cancels the start. */
+    @Suppress("DEPRECATION")
+    fun buildCountdown(remaining: Int): Notification {
+        val cancel = PendingIntent.getService(
+            context, REQUEST_STOP, ScreenRecordService.command(context, ScreenRecordService.ACTION_STOP), PENDING_FLAGS,
+        )
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, CHANNEL_ID)
+        } else {
+            Notification.Builder(context)
+        }
+        return builder
+            .setSmallIcon(R.drawable.ic_launcher)
+            .setContentTitle(context.getString(R.string.notification_title_countdown, remaining))
+            .setContentText(context.getString(R.string.notification_text_countdown))
+            .setOngoing(true)
+            .setCategory(Notification.CATEGORY_SERVICE)
+            .addAction(Notification.Action.Builder(null as Icon?, context.getString(R.string.action_cancel), cancel).build())
+            .build()
+    }
+
     @Suppress("DEPRECATION")
     fun build(paused: Boolean): Notification {
         val open = PendingIntent.getActivity(

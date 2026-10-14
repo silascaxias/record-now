@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.IBinder
@@ -14,6 +15,7 @@ import android.widget.Toast
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.RecordingMetadata
 import com.silas.screenrecorder.data.RecordingsRepository
+import com.silas.screenrecorder.data.SettingsRepository
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.CaptureSizeCalculator
 import com.silas.screenrecorder.recording.RecorderEngine
@@ -23,8 +25,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -33,15 +38,22 @@ class ScreenRecordService : Service() {
     private val notifications by lazy { RecordingNotifications(this) }
     private val recordings by lazy { RecordingsRepository.create(this) }
 
+    private val settings by lazy { SettingsRepository.create(this) }
+
     private var engine: RecorderEngine? = null
     private var overlay: OverlayControls? = null
+
+    /** Between the user's consent and the first frame, while a countdown may be running. */
+    private var startJob: Job? = null
+    private var pendingProjection: MediaProjection? = null
+    private var countdownOverlay: CountdownOverlay? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> startRecording(intent)
-            ACTION_STOP -> engine?.requestStop()
+            ACTION_STOP -> stopOrCancel()
             ACTION_PAUSE -> setPaused(true)
             ACTION_RESUME -> setPaused(false)
         }
@@ -68,26 +80,72 @@ class ScreenRecordService : Service() {
             return
         }
 
-        val quality = intent.getStringExtra(EXTRA_QUALITY)?.let(VideoQuality::valueOf) ?: VideoQuality.P720
+        val request = StartRequest(
+            projection = projection,
+            quality = intent.getStringExtra(EXTRA_QUALITY)?.let(VideoQuality::valueOf) ?: VideoQuality.P720,
+            audioMode = audioMode,
+            showOverlay = intent.getBooleanExtra(EXTRA_OVERLAY, false) && Settings.canDrawOverlays(this),
+        )
+        pendingProjection = projection
+        RecordingStateHolder.update(RecordingState.Starting)
+        startJob = scope.launch {
+            showCountdown(settings.settings.first().countdownSeconds)
+            pendingProjection = null
+            beginEngine(request)
+        }
+    }
+
+    private class StartRequest(
+        val projection: MediaProjection,
+        val quality: VideoQuality,
+        val audioMode: AudioMode,
+        val showOverlay: Boolean,
+    )
+
+    /** Shows the seconds as a big number when the overlay permission allows it, else in the notification. */
+    private suspend fun showCountdown(seconds: Int) {
+        if (seconds <= 0) return
+        val numbers = if (Settings.canDrawOverlays(this)) {
+            CountdownOverlay(this).also {
+                it.show()
+                countdownOverlay = it
+            }
+        } else {
+            null
+        }
+        try {
+            runCountdown(seconds) { remaining ->
+                numbers?.setNumber(remaining)
+                notifications.updateCountdown(remaining)
+            }
+        } finally {
+            numbers?.hide()
+            countdownOverlay = null
+        }
+        // Give the number a moment to leave the screen before the capture begins.
+        if (numbers != null) delay(OVERLAY_GONE_DELAY_MS)
+    }
+
+    private fun beginEngine(request: StartRequest) {
         val display = realDisplaySize()
         val output = recordings.newOutputFile()
         val recorder = RecorderEngine(
             context = this,
-            projection = projection,
+            projection = request.projection,
             config = RecordingConfig(
                 output = output,
-                size = CaptureSizeCalculator.calculate(display.widthPixels, display.heightPixels, quality),
+                size = CaptureSizeCalculator.calculate(display.widthPixels, display.heightPixels, request.quality),
                 densityDpi = resources.displayMetrics.densityDpi,
-                bitrate = quality.bitrate,
-                audioMode = audioMode,
+                bitrate = request.quality.bitrate,
+                audioMode = request.audioMode,
             ),
         )
         try {
             recorder.start()
-            recordings.writeMetadata(output, RecordingMetadata(quality, audioMode))
+            recordings.writeMetadata(output, RecordingMetadata(request.quality, request.audioMode))
             engine = recorder
             RecordingStateHolder.update(RecordingState.Recording)
-            if (intent.getBooleanExtra(EXTRA_OVERLAY, false) && Settings.canDrawOverlays(this)) {
+            if (request.showOverlay) {
                 overlay = OverlayControls(
                     context = this,
                     onTogglePause = { setPaused(RecordingStateHolder.state.value != RecordingState.Paused) },
@@ -104,6 +162,27 @@ class ScreenRecordService : Service() {
             discard(output)
             failStart(getString(R.string.toast_start_failed, error.userMessage(this)))
         }
+    }
+
+    /** Stops a recording, or gives up on one that has not started yet. */
+    private fun stopOrCancel() {
+        if (RecordingStateHolder.state.value == RecordingState.Starting) {
+            cancelPendingStart()
+        } else {
+            engine?.requestStop()
+        }
+    }
+
+    private fun cancelPendingStart() {
+        startJob?.cancel()
+        startJob = null
+        countdownOverlay?.hide()
+        countdownOverlay = null
+        pendingProjection?.stop()
+        pendingProjection = null
+        RecordingStateHolder.update(RecordingState.Idle)
+        removeForeground()
+        stopSelf()
     }
 
     /** Started undispatched so the encoder loop is entered before anything can cancel the scope. */
@@ -201,6 +280,8 @@ class ScreenRecordService : Service() {
 
     override fun onDestroy() {
         engine?.requestStop()
+        countdownOverlay?.hide()
+        pendingProjection?.stop()
         overlay?.hide()
         scope.cancel()
         super.onDestroy()
@@ -216,6 +297,7 @@ class ScreenRecordService : Service() {
         private const val EXTRA_QUALITY = "quality"
         private const val EXTRA_AUDIO_MODE = "audioMode"
         private const val EXTRA_OVERLAY = "overlay"
+        private const val OVERLAY_GONE_DELAY_MS = 250L
 
         @JvmStatic
         fun command(context: Context, action: String): Intent =

@@ -33,6 +33,7 @@
     <string name="card_collapsed">Recolhido</string>
     <string name="card_expand_action">Expandir</string>
     <string name="card_collapse_action">Recolher</string>
+    <string name="status_starting">Começando…</string>
     <string name="status_recording">Gravando agora</string>
     <string name="status_paused">Gravação pausada</string>
     <string name="toast_already_recording">Já existe uma gravação em andamento.</string>
@@ -103,6 +104,9 @@
     <string name="notification_text">O arquivo fica somente neste dispositivo</string>
     <string name="action_pause">Pausar</string>
     <string name="action_resume">Retomar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="notification_title_countdown">Começando em %1$d…</string>
+    <string name="notification_text_countdown">Toque em Cancelar para desistir.</string>
     <string name="action_stop">Parar</string>
 
     <string name="overlay_controls_description">Controles da gravação</string>

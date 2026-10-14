@@ -46,6 +46,7 @@ internal fun AudioMode.iconRes(): Int = when (this) {
 @StringRes
 internal fun RecordingState.statusRes(): Int? = when (this) {
     RecordingState.Idle -> null
+    RecordingState.Starting -> R.string.status_starting
     RecordingState.Recording -> R.string.status_recording
     RecordingState.Paused -> R.string.status_paused
 }

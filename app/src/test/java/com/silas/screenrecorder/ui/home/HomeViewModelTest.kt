@@ -127,6 +127,19 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a recording that is still starting already counts as busy`() = runTest(mainRule.dispatcher) {
+        viewModel().uiState.test {
+            assertEquals(false, awaitItem().isRecording)
+
+            recordingState.value = RecordingState.Starting
+
+            val state = awaitItem()
+            assertEquals(RecordingState.Starting, state.recordingState)
+            assertEquals(true, state.isRecording)
+        }
+    }
+
+    @Test
     fun `saved choices are restored when remembering is on`() = runTest(mainRule.dispatcher) {
         val settings = newSettings()
         settings.update {

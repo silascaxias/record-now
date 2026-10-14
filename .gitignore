@@ -1,0 +1,12 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+captures/
+.tools/
+input/
+evidence/
+*.jks
+*.keystore
+*.p12
+

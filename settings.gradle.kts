@@ -15,5 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "RecordNow"
-include ':app'
-
+include(":app")

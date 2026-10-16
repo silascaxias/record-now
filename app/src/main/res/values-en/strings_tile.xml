@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Record screen</string>
+    <string name="tile_subtitle_record">Tap to record</string>
+    <string name="tile_subtitle_stop">Tap to stop</string>
+    <string name="tile_subtitle_busy">Please wait…</string>
+</resources>

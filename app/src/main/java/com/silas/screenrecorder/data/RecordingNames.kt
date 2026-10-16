@@ -13,7 +13,10 @@ object RecordingNames {
         "$PREFIX${SimpleDateFormat(STAMP_PATTERN, Locale.US).format(now)}${RecordingPaths.EXTENSION}"
 
     /** [name], or [name] with a number before the extension when [directory] already has it. */
-    fun unique(directory: File, name: String): String {
+    fun unique(
+        directory: File,
+        name: String,
+    ): String {
         if (!File(directory, name).exists()) return name
         val base = name.removeSuffix(RecordingPaths.EXTENSION)
         var number = 1

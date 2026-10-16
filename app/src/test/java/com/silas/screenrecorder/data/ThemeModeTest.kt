@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ThemeModeTest {
-
     @Test
     fun `following the system uses whatever the system is`() {
         assertEquals(true, ThemeMode.System.isDark(systemIsDark = true))

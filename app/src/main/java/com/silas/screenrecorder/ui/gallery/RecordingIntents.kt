@@ -10,9 +10,10 @@ import com.silas.screenrecorder.data.RecordingProvider
 import com.silas.screenrecorder.data.contentUri
 
 internal fun Context.playRecording(recording: Recording) {
-    val intent = Intent(Intent.ACTION_VIEW)
-        .setDataAndType(recording.contentUri(), RecordingProvider.MIME_TYPE)
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    val intent =
+        Intent(Intent.ACTION_VIEW)
+            .setDataAndType(recording.contentUri(), RecordingProvider.MIME_TYPE)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {
@@ -21,9 +22,10 @@ internal fun Context.playRecording(recording: Recording) {
 }
 
 internal fun Context.shareRecording(recording: Recording) {
-    val intent = Intent(Intent.ACTION_SEND)
-        .setType(RecordingProvider.MIME_TYPE)
-        .putExtra(Intent.EXTRA_STREAM, recording.contentUri())
-        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    val intent =
+        Intent(Intent.ACTION_SEND)
+            .setType(RecordingProvider.MIME_TYPE)
+            .putExtra(Intent.EXTRA_STREAM, recording.contentUri())
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     startActivity(Intent.createChooser(intent, getString(R.string.gallery_share_chooser)))
 }

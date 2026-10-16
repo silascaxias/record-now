@@ -5,9 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RecordingListTest {
-
-    private fun recording(name: String, modified: Long = 0, size: Long = 0) =
-        Recording(id = name, name = name, lastModified = modified, sizeBytes = size)
+    private fun recording(
+        name: String,
+        modified: Long = 0,
+        size: Long = 0,
+    ) = Recording(id = name, name = name, lastModified = modified, sizeBytes = size)
 
     @Test
     fun `durations under an hour are shown as minutes and seconds with leading zeros`() {

@@ -71,10 +71,11 @@ fun HomeScreen(
 
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
-            modifier = Modifier
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier =
+                Modifier
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(modifier = Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -90,6 +91,8 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+
+            ProtectedContentNotice()
 
             QualityCard(state.quality, onQualityChange, qualityExpanded) { qualityExpanded = it }
             AudioCard(state.audioModes, state.audioMode, onAudioModeChange, audioExpanded) { audioExpanded = it }
@@ -107,19 +110,21 @@ fun HomeScreen(
                     text = stringResource(status),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier =
+                        Modifier
+                            .padding(horizontal = 4.dp)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
 
             if (state.canStop) {
                 Button(
                     onClick = onStop,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary,
-                    ),
+                    colors =
+                        ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiary,
+                            contentColor = MaterialTheme.colorScheme.onTertiary,
+                        ),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
                     ButtonContent(R.drawable.ic_overlay_stop, R.string.home_stop)
@@ -152,7 +157,40 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ButtonContent(iconRes: Int, labelRes: Int) {
+private fun ProtectedContentNotice() {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        color = colors.secondaryContainer,
+        contentColor = colors.onSecondaryContainer,
+    ) {
+        Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(
+                painter = painterResource(R.drawable.ic_info),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = stringResource(R.string.home_protected_notice_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = stringResource(R.string.home_protected_notice),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ButtonContent(
+    iconRes: Int,
+    labelRes: Int,
+) {
     Icon(painter = painterResource(iconRes), contentDescription = null, modifier = Modifier.size(24.dp))
     Spacer(Modifier.width(12.dp))
     Text(text = stringResource(labelRes), style = MaterialTheme.typography.titleMedium)
@@ -192,13 +230,14 @@ private fun QualityCard(
                     quality = quality,
                     selected = quality == selected,
                     onClick = { onSelect(quality) },
-                    modifier = Modifier.weight(
-                        when {
-                            quality == selected -> 1.5f
-                            quality == VideoQuality.NATIVE -> 1.25f
-                            else -> 1f
-                        },
-                    ),
+                    modifier =
+                        Modifier.weight(
+                            when {
+                                quality == selected -> 1.5f
+                                quality == VideoQuality.NATIVE -> 1.25f
+                                else -> 1f
+                            },
+                        ),
                 )
             }
         }
@@ -206,12 +245,18 @@ private fun QualityCard(
 }
 
 @Composable
-private fun QualityOption(quality: VideoQuality, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun QualityOption(
+    quality: VideoQuality,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = modifier
-            .heightIn(min = 64.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier =
+            modifier
+                .heightIn(min = 64.dp)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = if (selected) colors.secondaryContainer else Color.Transparent,
         contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
@@ -276,12 +321,17 @@ private fun AudioCard(
 }
 
 @Composable
-private fun AudioOption(mode: AudioMode, selected: Boolean, onClick: () -> Unit) {
+private fun AudioOption(
+    mode: AudioMode,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 64.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

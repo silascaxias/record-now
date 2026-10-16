@@ -31,7 +31,12 @@ import androidx.compose.ui.unit.dp
 
 /** Icon, title and optional description that open every block of the app. */
 @Composable
-fun SectionHeader(iconRes: Int, title: String, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun SectionHeader(
+    iconRes: Int,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             Icon(
@@ -57,14 +62,20 @@ fun SectionHeader(iconRes: Int, title: String, modifier: Modifier = Modifier, su
 
 /** An outlined row with a title, a description and a switch; the whole row toggles it. */
 @Composable
-fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun SwitchRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = Color.Transparent,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -86,12 +97,18 @@ fun SwitchRow(title: String, description: String, checked: Boolean, onCheckedCha
 
 /** A selectable row for one option of a group; wrap the group in `Modifier.selectableGroup()`. */
 @Composable
-fun RadioRow(title: String, selected: Boolean, onClick: () -> Unit, description: String? = null) {
+fun RadioRow(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    description: String? = null,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

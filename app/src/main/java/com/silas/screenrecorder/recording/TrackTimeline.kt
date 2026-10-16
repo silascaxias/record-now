@@ -9,7 +9,10 @@ internal class TrackTimeline {
     private var originUs: Long? = null
     private var lastUs = -1L
 
-    fun map(sourceUs: Long, pausedUs: Long): Long {
+    fun map(
+        sourceUs: Long,
+        pausedUs: Long,
+    ): Long {
         val origin = originUs ?: sourceUs.also { originUs = it }
         val wanted = maxOf(0L, sourceUs - origin - pausedUs)
         val mapped = if (wanted > lastUs) wanted else lastUs + 1

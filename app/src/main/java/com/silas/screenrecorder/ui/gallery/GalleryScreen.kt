@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,7 +35,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,8 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -129,7 +127,10 @@ fun GalleryScreen(
                 } else if (!state.isLoading && state.recordings.isEmpty()) {
                     item {
                         Text(
-                            text = stringResource(if (state.totalCount == 0) R.string.gallery_empty else R.string.gallery_no_results),
+                            text =
+                                stringResource(
+                                    if (state.totalCount == 0) R.string.gallery_empty else R.string.gallery_no_results,
+                                ),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 16.dp),
@@ -161,7 +162,10 @@ fun GalleryScreen(
                 TextButton(onClick = { confirmDeleteFor = null }) { Text(stringResource(R.string.gallery_cancel)) }
             },
             confirmButton = {
-                TextButton(onClick = { confirmDeleteFor = null; onDelete(recording) }) {
+                TextButton(onClick = {
+                    confirmDeleteFor = null
+                    onDelete(recording)
+                }) {
                     Text(stringResource(R.string.gallery_delete))
                 }
             },
@@ -205,7 +209,10 @@ private fun GalleryTopBar(
         IconButton(onClick = onBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(if (searching) R.string.gallery_search_close else R.string.gallery_back),
+                contentDescription =
+                    stringResource(
+                        if (searching) R.string.gallery_search_close else R.string.gallery_back,
+                    ),
             )
         }
         if (searching) {
@@ -248,7 +255,10 @@ private fun GalleryTopBar(
 }
 
 @Composable
-private fun SortMenu(sort: RecordingSort, onSortChange: (RecordingSort) -> Unit) {
+private fun SortMenu(
+    sort: RecordingSort,
+    onSortChange: (RecordingSort) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }) {
@@ -312,7 +322,10 @@ private fun RecordingCard(
                 ) {
                     if (metadata != null) {
                         MetaItem(R.drawable.ic_monitor, stringResource(metadata.quality.galleryLabelRes()))
-                        MetaItem(metadata.audioMode.galleryIconRes(), stringResource(metadata.audioMode.galleryLabelRes()))
+                        MetaItem(
+                            metadata.audioMode.galleryIconRes(),
+                            stringResource(metadata.audioMode.galleryLabelRes()),
+                        )
                     }
                     Text(
                         text = Formatter.formatShortFileSize(context, recording.sizeBytes),
@@ -326,15 +339,19 @@ private fun RecordingCard(
 }
 
 @Composable
-private fun Thumbnail(recording: Recording, loadPreview: suspend (Recording) -> RecordingPreview) {
+private fun Thumbnail(
+    recording: Recording,
+    loadPreview: suspend (Recording) -> RecordingPreview,
+) {
     val preview by produceState<RecordingPreview?>(null, recording.name, recording.lastModified, recording.sizeBytes) {
         value = loadPreview(recording)
     }
     Box(
-        modifier = Modifier
-            .size(width = 96.dp, height = 72.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier =
+            Modifier
+                .size(width = 96.dp, height = 72.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
         val bitmap = preview?.thumbnail
@@ -359,19 +376,23 @@ private fun Thumbnail(recording: Recording, loadPreview: suspend (Recording) -> 
                 text = formatDuration(duration),
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(6.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.65f))
-                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier =
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.65f))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
             )
         }
     }
 }
 
 @Composable
-private fun MetaItem(iconRes: Int, label: String) {
+private fun MetaItem(
+    iconRes: Int,
+    label: String,
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             painter = painterResource(iconRes),
@@ -389,7 +410,11 @@ private fun MetaItem(iconRes: Int, label: String) {
 }
 
 @Composable
-private fun ItemMenu(onPlay: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+private fun ItemMenu(
+    onPlay: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(32.dp)) {
@@ -398,15 +423,24 @@ private fun ItemMenu(onPlay: () -> Unit, onShare: () -> Unit, onDelete: () -> Un
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.gallery_play)) },
-                onClick = { expanded = false; onPlay() },
+                onClick = {
+                    expanded = false
+                    onPlay()
+                },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.gallery_share)) },
-                onClick = { expanded = false; onShare() },
+                onClick = {
+                    expanded = false
+                    onShare()
+                },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.gallery_delete)) },
-                onClick = { expanded = false; onDelete() },
+                onClick = {
+                    expanded = false
+                    onDelete()
+                },
             )
         }
     }
@@ -435,7 +469,11 @@ private fun StorageFooter(state: GalleryUiState) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    text = stringResource(R.string.gallery_storage_used, Formatter.formatFileSize(context, state.totalBytes)),
+                    text =
+                        stringResource(
+                            R.string.gallery_storage_used,
+                            Formatter.formatFileSize(context, state.totalBytes),
+                        ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -449,11 +487,12 @@ private fun StorageFooter(state: GalleryUiState) {
                         strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
                     )
                     Text(
-                        text = stringResource(
-                            R.string.gallery_storage_free,
-                            Formatter.formatFileSize(context, storage.freeBytes),
-                            Formatter.formatFileSize(context, storage.totalBytes),
-                        ),
+                        text =
+                            stringResource(
+                                R.string.gallery_storage_free,
+                                Formatter.formatFileSize(context, storage.freeBytes),
+                                Formatter.formatFileSize(context, storage.totalBytes),
+                            ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

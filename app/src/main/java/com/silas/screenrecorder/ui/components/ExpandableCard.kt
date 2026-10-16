@@ -55,11 +55,12 @@ fun ExpandableCard(
 
     AppCard(modifier = modifier.animateContentSize()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClickLabel = actionLabel, role = Role.Button) { onExpandedChange(!expanded) }
-                .semantics { stateDescription = stateText }
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clickable(onClickLabel = actionLabel, role = Role.Button) { onExpandedChange(!expanded) }
+                    .semantics { stateDescription = stateText }
+                    .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) { icon() }

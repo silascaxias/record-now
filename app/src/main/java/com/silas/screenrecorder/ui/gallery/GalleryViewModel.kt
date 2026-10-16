@@ -46,20 +46,21 @@ class GalleryViewModel(
     private val sort = MutableStateFlow(RecordingSort.Newest)
     private val deleteFailed = MutableStateFlow(false)
 
-    val uiState: StateFlow<GalleryUiState> = combine(loaded, query, sort, deleteFailed) { loaded, query, sort, failed ->
-        val all = loaded?.recordings.orEmpty()
-        GalleryUiState(
-            recordings = all.search(query).sortedWith(sort),
-            totalCount = all.size,
-            totalBytes = all.sumOf { it.sizeBytes },
-            storage = loaded?.storage,
-            folderUnavailable = loaded?.unavailable == true,
-            query = query,
-            sort = sort,
-            isLoading = loaded == null,
-            deleteFailed = failed,
-        )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, GalleryUiState())
+    val uiState: StateFlow<GalleryUiState> =
+        combine(loaded, query, sort, deleteFailed) { loaded, query, sort, failed ->
+            val all = loaded?.recordings.orEmpty()
+            GalleryUiState(
+                recordings = all.search(query).sortedWith(sort),
+                totalCount = all.size,
+                totalBytes = all.sumOf { it.sizeBytes },
+                storage = loaded?.storage,
+                folderUnavailable = loaded?.unavailable == true,
+                query = query,
+                sort = sort,
+                isLoading = loaded == null,
+                deleteFailed = failed,
+            )
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, GalleryUiState())
 
     fun refresh() {
         viewModelScope.launch { load() }
@@ -82,10 +83,11 @@ class GalleryViewModel(
     fun onDeleteFailureShown() = deleteFailed.update { false }
 
     private suspend fun load() {
-        loaded.value = try {
-            Loaded(repository.list(), repository.storage())
-        } catch (_: FolderUnavailableException) {
-            Loaded(recordings = emptyList(), storage = null, unavailable = true)
-        }
+        loaded.value =
+            try {
+                Loaded(repository.list(), repository.storage())
+            } catch (_: FolderUnavailableException) {
+                Loaded(recordings = emptyList(), storage = null, unavailable = true)
+            }
     }
 }

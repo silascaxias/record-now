@@ -27,5 +27,8 @@ interface RecordingStore {
     suspend fun newTemporaryFile(now: Date): File
 
     /** Moves the finished [temporary] file into the store and returns the name it was stored under. */
-    suspend fun publish(temporary: File, metadata: RecordingMetadata): String
+    suspend fun publish(
+        temporary: File,
+        metadata: RecordingMetadata,
+    ): String
 }

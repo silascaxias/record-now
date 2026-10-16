@@ -50,10 +50,11 @@ fun SettingsScreen(
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             SettingsTopBar(onBack = onBack)
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 FolderSection(settings.recordingsFolder, onChooseFolder, onResetFolder)
@@ -93,7 +94,11 @@ private fun SettingsTopBar(onBack: () -> Unit) {
 }
 
 @Composable
-private fun FolderSection(folder: String?, onChooseFolder: () -> Unit, onResetFolder: () -> Unit) {
+private fun FolderSection(
+    folder: String?,
+    onChooseFolder: () -> Unit,
+    onResetFolder: () -> Unit,
+) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader(
@@ -123,7 +128,8 @@ private fun FolderSection(folder: String?, onChooseFolder: () -> Unit, onResetFo
 private fun folderLabel(folder: String?): String {
     if (folder == null) return stringResource(R.string.settings_folder_default)
     val location = TreeFolders.location(folder) ?: return folder
-    val volume = stringResource(if (location.isInternal) R.string.settings_folder_internal else R.string.settings_folder_card)
+    val volume =
+        stringResource(if (location.isInternal) R.string.settings_folder_internal else R.string.settings_folder_card)
     return if (location.path.isEmpty()) volume else stringResource(R.string.settings_folder_path, volume, location.path)
 }
 
@@ -150,11 +156,12 @@ private fun RecordingSection(
             Column(modifier = Modifier.selectableGroup()) {
                 for (seconds in AppSettings.COUNTDOWN_OPTIONS) {
                     RadioRow(
-                        title = if (seconds == 0) {
-                            stringResource(R.string.countdown_off)
-                        } else {
-                            pluralStringResource(R.plurals.countdown_seconds, seconds, seconds)
-                        },
+                        title =
+                            if (seconds == 0) {
+                                stringResource(R.string.countdown_off)
+                            } else {
+                                pluralStringResource(R.plurals.countdown_seconds, seconds, seconds)
+                            },
                         selected = settings.countdownSeconds == seconds,
                         onClick = { onCountdownChange(seconds) },
                     )
@@ -165,7 +172,10 @@ private fun RecordingSection(
 }
 
 @Composable
-private fun AppearanceSection(selected: ThemeMode, onThemeModeChange: (ThemeMode) -> Unit) {
+private fun AppearanceSection(
+    selected: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader(
@@ -204,8 +214,9 @@ private fun AboutSection(appVersion: String) {
     }
 }
 
-private fun ThemeMode.labelRes(): Int = when (this) {
-    ThemeMode.System -> R.string.theme_system
-    ThemeMode.Light -> R.string.theme_light
-    ThemeMode.Dark -> R.string.theme_dark
-}
+private fun ThemeMode.labelRes(): Int =
+    when (this) {
+        ThemeMode.System -> R.string.theme_system
+        ThemeMode.Light -> R.string.theme_light
+        ThemeMode.Dark -> R.string.theme_dark
+    }

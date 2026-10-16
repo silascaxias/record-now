@@ -3,6 +3,8 @@
 
     <!-- Home -->
     <string name="home_intro">Grave sua tela de forma simples e privada.\nTudo fica armazenado no dispositivo.</string>
+    <string name="home_protected_notice_title">Conteúdo protegido</string>
+    <string name="home_protected_notice">Alguns apps, como serviços de streaming, bloqueiam a gravação. Nesses casos o vídeo sai com a tela preta. É uma proteção do próprio app e do Android.</string>
     <string name="home_quality">Qualidade</string>
     <string name="home_quality_subtitle">Escolha a resolução do vídeo.</string>
     <string name="home_audio">Áudio</string>
@@ -11,8 +13,8 @@
     <string name="home_clean_screen">Tela limpa</string>
     <string name="home_clean_screen_description">Nada aparece sobre o vídeo. Pause e pare pela notificação.</string>
     <string name="home_extras_subtitle">Tela limpa e botão flutuante.</string>
-    <string name="home_overlay">Mostrar botão flutuante para parar</string>
-    <string name="home_overlay_description">Exibe um botão na tela durante a gravação. Ele aparece no vídeo.</string>
+    <string name="home_overlay">Manter o círculo flutuante ao gravar</string>
+    <string name="home_overlay_description">O círculo continua na tela durante a gravação, para pausar e parar. Ele aparece no vídeo.</string>
     <string name="home_start">Iniciar gravação</string>
     <string name="home_stop">Parar gravação atual</string>
     <string name="home_gallery">Minhas gravações</string>
@@ -122,8 +124,18 @@
     <string name="notification_title_countdown">Começando em %1$d…</string>
     <string name="notification_text_countdown">Toque em Cancelar para desistir.</string>
     <string name="action_stop">Parar</string>
+    <string name="action_close">Fechar</string>
+
+    <!-- Floating bubble -->
+    <string name="bubble_channel_name">Círculo flutuante</string>
+    <string name="bubble_channel_description">Mantém o círculo de gravação na tela</string>
+    <string name="bubble_notification_title">RecordNow está ativo</string>
+    <string name="bubble_notification_text">Toque no círculo para gravar.</string>
+    <string name="toast_bubble_needs_overlay">Autorize a sobreposição para usar o círculo flutuante.</string>
 
     <string name="overlay_controls_description">Controles da gravação</string>
+    <string name="overlay_record_description">Iniciar gravação</string>
+    <string name="overlay_settings_description">Abrir configurações</string>
     <string name="overlay_pause_description">Pausar gravação</string>
     <string name="overlay_resume_description">Retomar gravação</string>
     <string name="overlay_stop_description">Parar gravação</string>

@@ -14,7 +14,16 @@ object RecordingStateHolder {
     private val mutableState = MutableStateFlow(RecordingState.Idle)
     val state: StateFlow<RecordingState> = mutableState.asStateFlow()
 
+    private val mutableOverlayRequested = MutableStateFlow(false)
+
+    /** Whether the recording in progress keeps the floating bubble on screen; meaningless while idle. */
+    val overlayRequested: StateFlow<Boolean> = mutableOverlayRequested.asStateFlow()
+
     internal fun update(value: RecordingState) {
         mutableState.value = value
+    }
+
+    internal fun updateOverlayRequested(value: Boolean) {
+        mutableOverlayRequested.value = value
     }
 }

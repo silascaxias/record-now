@@ -7,7 +7,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class RecordingMetadataTest {
-
     @Test
     fun `metadata survives a round trip through text`() {
         for (quality in VideoQuality.entries) {

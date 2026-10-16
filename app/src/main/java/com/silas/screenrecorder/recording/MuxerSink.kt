@@ -17,7 +17,10 @@ internal class MuxerSink(file: File, private val expectAudio: Boolean) {
     private var started = false
 
     @Synchronized
-    fun addTrack(track: Track, format: MediaFormat) {
+    fun addTrack(
+        track: Track,
+        format: MediaFormat,
+    ) {
         if (track !in trackIndex) trackIndex[track] = muxer.addTrack(format)
         val ready = Track.VIDEO in trackIndex && (!expectAudio || Track.AUDIO in trackIndex)
         if (!started && ready) {
@@ -28,11 +31,22 @@ internal class MuxerSink(file: File, private val expectAudio: Boolean) {
 
     /** [pausedUs] is the paused time to remove; pass 0 when the encoder input already excludes it. */
     @Synchronized
-    fun write(track: Track, data: ByteBuffer, source: MediaCodec.BufferInfo, pausedUs: Long) {
+    fun write(
+        track: Track,
+        data: ByteBuffer,
+        source: MediaCodec.BufferInfo,
+        pausedUs: Long,
+    ) {
         if (!started) return
-        val adjusted = MediaCodec.BufferInfo().apply {
-            set(source.offset, source.size, timelines.getValue(track).map(source.presentationTimeUs, pausedUs), source.flags)
-        }
+        val adjusted =
+            MediaCodec.BufferInfo().apply {
+                set(
+                    source.offset,
+                    source.size,
+                    timelines.getValue(track).map(source.presentationTimeUs, pausedUs),
+                    source.flags,
+                )
+            }
         muxer.writeSampleData(trackIndex.getValue(track), data, adjusted)
     }
 

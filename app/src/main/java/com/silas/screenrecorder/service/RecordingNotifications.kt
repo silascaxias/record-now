@@ -17,11 +17,12 @@ internal class RecordingNotifications(private val context: Context) {
 
     fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            context.getString(R.string.notification_channel_name),
-            NotificationManager.IMPORTANCE_LOW,
-        ).apply { description = context.getString(R.string.notification_channel_description) }
+        val channel =
+            NotificationChannel(
+                CHANNEL_ID,
+                context.getString(R.string.notification_channel_name),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply { description = context.getString(R.string.notification_channel_description) }
         manager.createNotificationChannel(channel)
     }
 
@@ -32,11 +33,12 @@ internal class RecordingNotifications(private val context: Context) {
     /** Shown while a finished recording is copied to its folder; there is nothing to press. */
     @Suppress("DEPRECATION")
     fun updateSaving() {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(context, CHANNEL_ID)
-        } else {
-            Notification.Builder(context)
-        }
+        val builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_ID)
+            } else {
+                Notification.Builder(context)
+            }
         manager.notify(
             NOTIFICATION_ID,
             builder
@@ -52,53 +54,77 @@ internal class RecordingNotifications(private val context: Context) {
     /** Shown while the countdown runs; its only action cancels the start. */
     @Suppress("DEPRECATION")
     fun buildCountdown(remaining: Int): Notification {
-        val cancel = PendingIntent.getService(
-            context, REQUEST_STOP, ScreenRecordService.command(context, ScreenRecordService.ACTION_STOP), PENDING_FLAGS,
-        )
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(context, CHANNEL_ID)
-        } else {
-            Notification.Builder(context)
-        }
+        val cancel =
+            PendingIntent.getService(
+                context,
+                REQUEST_STOP,
+                ScreenRecordService.command(context, ScreenRecordService.ACTION_STOP),
+                PENDING_FLAGS,
+            )
+        val builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_ID)
+            } else {
+                Notification.Builder(context)
+            }
         return builder
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notification_title_countdown, remaining))
             .setContentText(context.getString(R.string.notification_text_countdown))
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
-            .addAction(Notification.Action.Builder(null as Icon?, context.getString(R.string.action_cancel), cancel).build())
+            .addAction(
+                Notification.Action.Builder(null as Icon?, context.getString(R.string.action_cancel), cancel).build(),
+            )
             .build()
     }
 
     @Suppress("DEPRECATION")
     fun build(paused: Boolean): Notification {
-        val open = PendingIntent.getActivity(
-            context, REQUEST_OPEN, Intent(context, MainActivity::class.java), PENDING_FLAGS,
-        )
+        val open =
+            PendingIntent.getActivity(
+                context,
+                REQUEST_OPEN,
+                Intent(context, MainActivity::class.java),
+                PENDING_FLAGS,
+            )
         val toggleAction = if (paused) ScreenRecordService.ACTION_RESUME else ScreenRecordService.ACTION_PAUSE
         val toggleLabel = context.getString(if (paused) R.string.action_resume else R.string.action_pause)
-        val toggle = PendingIntent.getService(
-            context, REQUEST_TOGGLE, ScreenRecordService.command(context, toggleAction), PENDING_FLAGS,
-        )
-        val stop = PendingIntent.getService(
-            context, REQUEST_STOP, ScreenRecordService.command(context, ScreenRecordService.ACTION_STOP), PENDING_FLAGS,
-        )
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(context, CHANNEL_ID)
-        } else {
-            Notification.Builder(context)
-        }
+        val toggle =
+            PendingIntent.getService(
+                context,
+                REQUEST_TOGGLE,
+                ScreenRecordService.command(context, toggleAction),
+                PENDING_FLAGS,
+            )
+        val stop =
+            PendingIntent.getService(
+                context,
+                REQUEST_STOP,
+                ScreenRecordService.command(context, ScreenRecordService.ACTION_STOP),
+                PENDING_FLAGS,
+            )
+        val builder =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_ID)
+            } else {
+                Notification.Builder(context)
+            }
         return builder
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(
-                context.getString(if (paused) R.string.notification_title_paused else R.string.notification_title_recording),
+                context.getString(
+                    if (paused) R.string.notification_title_paused else R.string.notification_title_recording,
+                ),
             )
             .setContentText(context.getString(R.string.notification_text))
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null as Icon?, toggleLabel, toggle).build())
-            .addAction(Notification.Action.Builder(null as Icon?, context.getString(R.string.action_stop), stop).build())
+            .addAction(
+                Notification.Action.Builder(null as Icon?, context.getString(R.string.action_stop), stop).build(),
+            )
             .build()
     }
 

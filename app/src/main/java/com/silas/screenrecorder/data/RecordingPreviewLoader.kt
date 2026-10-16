@@ -28,10 +28,13 @@ class RecordingPreviewLoader(
 ) : PreviewSource {
     private val appContext = context.applicationContext
     private val permits = Semaphore(MAX_PARALLEL_DECODES)
-    private val cache = object : LruCache<String, RecordingPreview>(CACHE_BYTES) {
-        override fun sizeOf(key: String, value: RecordingPreview): Int =
-            value.thumbnail?.byteCount ?: 1
-    }
+    private val cache =
+        object : LruCache<String, RecordingPreview>(CACHE_BYTES) {
+            override fun sizeOf(
+                key: String,
+                value: RecordingPreview,
+            ): Int = value.thumbnail?.byteCount ?: 1
+        }
 
     override suspend fun load(recording: Recording): RecordingPreview {
         val key = "${recording.id}|${recording.lastModified}|${recording.sizeBytes}"
@@ -51,9 +54,10 @@ class RecordingPreviewLoader(
             } else {
                 retriever.setDataSource(recording.id)
             }
-            val duration = retriever
-                .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                ?.toLongOrNull() ?: 0L
+            val duration =
+                retriever
+                    .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                    ?.toLongOrNull() ?: 0L
             val frameTimeUs = minOf(FRAME_TIME_US, duration * 1_000 / 2)
             val frame = retriever.getFrameAtTime(frameTimeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
             RecordingPreview(duration, frame?.scaledToWidth(THUMBNAIL_WIDTH_PX))

@@ -20,14 +20,19 @@ class TreeFoldersTest {
     @Test
     fun `cloud folders and anything that is not a tree are refused`() {
         assertFalse(TreeFolders.isLocalStorage(driveTree))
-        assertFalse(TreeFolders.isLocalStorage("content://com.android.externalstorage.documents/document/primary%3AMovies"))
+        assertFalse(
+            TreeFolders.isLocalStorage("content://com.android.externalstorage.documents/document/primary%3AMovies"),
+        )
         assertFalse(TreeFolders.isLocalStorage("file:///sdcard/Movies"))
         assertFalse(TreeFolders.isLocalStorage(""))
     }
 
     @Test
     fun `a folder inside the internal storage is described by its path`() {
-        assertEquals(TreeFolders.Location(volumeId = "primary", path = "Movies/RecordNow"), TreeFolders.location(internalTree))
+        assertEquals(
+            TreeFolders.Location(volumeId = "primary", path = "Movies/RecordNow"),
+            TreeFolders.location(internalTree),
+        )
         assertTrue(TreeFolders.location(internalTree)!!.isInternal)
     }
 

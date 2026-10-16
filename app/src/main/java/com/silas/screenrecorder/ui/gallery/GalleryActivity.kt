@@ -19,7 +19,10 @@ class GalleryActivity : ComponentActivity() {
     private val viewModel: GalleryViewModel by viewModels {
         viewModelFactory {
             initializer {
-                GalleryViewModel(RecordingsRepository.create(applicationContext), RecordingPreviewLoader(applicationContext))
+                GalleryViewModel(
+                    RecordingsRepository.create(applicationContext),
+                    RecordingPreviewLoader(applicationContext),
+                )
             }
         }
     }

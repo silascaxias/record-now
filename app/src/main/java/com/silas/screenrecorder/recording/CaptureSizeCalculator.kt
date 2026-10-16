@@ -9,7 +9,11 @@ object CaptureSizeCalculator {
     private const val MIN_SIDE = 2
 
     /** Scales the display down to [quality]'s limit; H.264 needs even dimensions. */
-    fun calculate(displayWidth: Int, displayHeight: Int, quality: VideoQuality): CaptureSize {
+    fun calculate(
+        displayWidth: Int,
+        displayHeight: Int,
+        quality: VideoQuality,
+    ): CaptureSize {
         val longest = max(displayWidth, displayHeight)
         val limit = quality.maxSide ?: longest
 

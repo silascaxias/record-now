@@ -38,7 +38,10 @@ internal class AudioCapture private constructor(
      * has been queued. While [paused] nothing is queued: what the microphone captures is
      * dropped, so the encoder never sees a gap or a timestamp that moves backwards.
      */
-    fun feed(end: Boolean, paused: Boolean): Boolean {
+    fun feed(
+        end: Boolean,
+        paused: Boolean,
+    ): Boolean {
         if (paused && !end) {
             discardBuffer.clear()
             record.read(discardBuffer, discardBuffer.capacity(), AudioRecord.READ_NON_BLOCKING)
@@ -91,24 +94,31 @@ internal class AudioCapture private constructor(
             val channelMask = AudioFormat.CHANNEL_IN_MONO
             val minBuffer = AudioRecord.getMinBufferSize(SAMPLE_RATE, channelMask, AudioFormat.ENCODING_PCM_16BIT)
             val bufferSize = maxOf(minBuffer * 2, MIN_BUFFER_BYTES)
-            val pcm = AudioFormat.Builder()
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setSampleRate(SAMPLE_RATE)
-                .setChannelMask(channelMask)
-                .build()
-
-            val record = if (mode == AudioMode.DEVICE) {
-                buildPlaybackRecord(projection, pcm, bufferSize)
-            } else {
-                AudioRecord.Builder()
-                    .setAudioSource(MediaRecorder.AudioSource.MIC)
-                    .setAudioFormat(pcm)
-                    .setBufferSizeInBytes(bufferSize)
+            val pcm =
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(SAMPLE_RATE)
+                    .setChannelMask(channelMask)
                     .build()
-            }
+
+            val record =
+                if (mode == AudioMode.DEVICE) {
+                    buildPlaybackRecord(projection, pcm, bufferSize)
+                } else {
+                    AudioRecord.Builder()
+                        .setAudioSource(MediaRecorder.AudioSource.MIC)
+                        .setAudioFormat(pcm)
+                        .setBufferSizeInBytes(bufferSize)
+                        .build()
+                }
             try {
                 if (record.state != AudioRecord.STATE_INITIALIZED) throw RecordingException.AudioCaptureUnavailable()
-                return AudioCapture(record, createAacEncoder(bufferSize), clockMicros, ByteBuffer.allocateDirect(bufferSize))
+                return AudioCapture(
+                    record,
+                    createAacEncoder(bufferSize),
+                    clockMicros,
+                    ByteBuffer.allocateDirect(bufferSize),
+                )
             } catch (error: Throwable) {
                 record.release()
                 throw error
@@ -117,13 +127,18 @@ internal class AudioCapture private constructor(
 
         // RECORD_AUDIO is verified at the top of create(), the only caller.
         @SuppressLint("MissingPermission")
-        private fun buildPlaybackRecord(projection: MediaProjection, pcm: AudioFormat, bufferSize: Int): AudioRecord {
+        private fun buildPlaybackRecord(
+            projection: MediaProjection,
+            pcm: AudioFormat,
+            bufferSize: Int,
+        ): AudioRecord {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw RecordingException.DeviceAudioUnsupported()
-            val capture = AudioPlaybackCaptureConfiguration.Builder(projection)
-                .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
-                .addMatchingUsage(AudioAttributes.USAGE_GAME)
-                .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
-                .build()
+            val capture =
+                AudioPlaybackCaptureConfiguration.Builder(projection)
+                    .addMatchingUsage(AudioAttributes.USAGE_MEDIA)
+                    .addMatchingUsage(AudioAttributes.USAGE_GAME)
+                    .addMatchingUsage(AudioAttributes.USAGE_UNKNOWN)
+                    .build()
             return AudioRecord.Builder()
                 .setAudioFormat(pcm)
                 .setBufferSizeInBytes(bufferSize)
@@ -132,11 +147,12 @@ internal class AudioCapture private constructor(
         }
 
         private fun createAacEncoder(bufferSize: Int): MediaCodec {
-            val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, CHANNEL_COUNT).apply {
-                setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-                setInteger(MediaFormat.KEY_BIT_RATE, AAC_BITRATE)
-                setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, bufferSize)
-            }
+            val format =
+                MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, SAMPLE_RATE, CHANNEL_COUNT).apply {
+                    setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
+                    setInteger(MediaFormat.KEY_BIT_RATE, AAC_BITRATE)
+                    setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, bufferSize)
+                }
             return MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC).also {
                 it.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
             }

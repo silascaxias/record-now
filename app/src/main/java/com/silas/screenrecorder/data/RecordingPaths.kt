@@ -9,7 +9,10 @@ object RecordingPaths {
     fun isRecordingName(name: String): Boolean = name.endsWith(EXTENSION)
 
     /** Returns the canonical file only if it is an mp4 placed directly inside [root]. */
-    fun resolve(root: File, name: String?): File? {
+    fun resolve(
+        root: File,
+        name: String?,
+    ): File? {
         if (name == null) return null
         return try {
             val canonicalRoot = root.canonicalFile

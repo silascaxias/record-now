@@ -8,7 +8,6 @@ import java.util.Properties
 
 /** What was chosen when a recording was made; stored in a small file next to the video. */
 data class RecordingMetadata(val quality: VideoQuality, val audioMode: AudioMode) {
-
     fun serialize(): String = "$KEY_QUALITY=${quality.name}\n$KEY_AUDIO=${audioMode.name}\n"
 
     companion object {
@@ -26,12 +25,14 @@ data class RecordingMetadata(val quality: VideoQuality, val audioMode: AudioMode
             } catch (_: IllegalArgumentException) {
                 return null
             }
-            val quality = properties.getProperty(KEY_QUALITY)?.let { name ->
-                VideoQuality.entries.firstOrNull { it.name == name }
-            }
-            val audio = properties.getProperty(KEY_AUDIO)?.let { name ->
-                AudioMode.entries.firstOrNull { it.name == name }
-            }
+            val quality =
+                properties.getProperty(KEY_QUALITY)?.let { name ->
+                    VideoQuality.entries.firstOrNull { it.name == name }
+                }
+            val audio =
+                properties.getProperty(KEY_AUDIO)?.let { name ->
+                    AudioMode.entries.firstOrNull { it.name == name }
+                }
             return if (quality != null && audio != null) RecordingMetadata(quality, audio) else null
         }
     }

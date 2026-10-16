@@ -10,8 +10,6 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.silas.screenrecorder.recording.AudioMode
-import com.silas.screenrecorder.recording.VideoQuality
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -21,10 +19,10 @@ import java.io.IOException
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
 
 class SettingsRepository(private val dataStore: DataStore<Preferences>) {
-
-    val settings: Flow<AppSettings> = dataStore.data
-        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { it.toSettings() }
+    val settings: Flow<AppSettings> =
+        dataStore.data
+            .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+            .map { it.toSettings() }
 
     /** Reads, changes and writes the settings as one step, so concurrent updates do not overwrite each other. */
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -40,8 +38,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             cleanScreen = this[CLEAN_SCREEN] ?: defaults.cleanScreen,
             showOverlay = this[SHOW_OVERLAY] ?: defaults.showOverlay,
             themeMode = this[THEME_MODE].toEnum() ?: defaults.themeMode,
-            countdownSeconds = this[COUNTDOWN_SECONDS]?.takeIf { it in AppSettings.COUNTDOWN_OPTIONS }
-                ?: defaults.countdownSeconds,
+            countdownSeconds =
+                this[COUNTDOWN_SECONDS]?.takeIf { it in AppSettings.COUNTDOWN_OPTIONS }
+                    ?: defaults.countdownSeconds,
             recordingsFolder = this[RECORDINGS_FOLDER],
         )
     }

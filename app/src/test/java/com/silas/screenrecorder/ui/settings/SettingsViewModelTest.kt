@@ -15,92 +15,103 @@ import org.junit.rules.TemporaryFolder
 
 class SettingsViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
+
     @get:Rule val folder = TemporaryFolder()
 
     private fun TestScope.viewModel() = SettingsViewModel(SettingsRepository(testDataStore(folder)))
 
     @Test
-    fun `starts with the default settings`() = runTest(mainRule.dispatcher) {
-        viewModel().uiState.test {
-            assertEquals(AppSettings(), awaitItem())
+    fun `starts with the default settings`() =
+        runTest(mainRule.dispatcher) {
+            viewModel().uiState.test {
+                assertEquals(AppSettings(), awaitItem())
+            }
         }
-    }
 
     @Test
-    fun `turning off remembered choices is stored and shown`() = runTest(mainRule.dispatcher) {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            awaitItem()
+    fun `turning off remembered choices is stored and shown`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
 
-            viewModel.onRememberChoicesChange(false)
+                viewModel.onRememberChoicesChange(false)
 
-            assertEquals(false, awaitItem().rememberChoices)
+                assertEquals(false, awaitItem().rememberChoices)
+            }
         }
-    }
 
     @Test
-    fun `changing the theme is stored and shown`() = runTest(mainRule.dispatcher) {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            awaitItem()
+    fun `changing the theme is stored and shown`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
 
-            viewModel.onThemeModeChange(ThemeMode.Dark)
+                viewModel.onThemeModeChange(ThemeMode.Dark)
 
-            assertEquals(ThemeMode.Dark, awaitItem().themeMode)
+                assertEquals(ThemeMode.Dark, awaitItem().themeMode)
+            }
         }
-    }
 
     @Test
-    fun `changing the countdown is stored and shown`() = runTest(mainRule.dispatcher) {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            awaitItem()
+    fun `changing the countdown is stored and shown`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
 
-            viewModel.onCountdownChange(5)
+                viewModel.onCountdownChange(5)
 
-            assertEquals(5, awaitItem().countdownSeconds)
+                assertEquals(5, awaitItem().countdownSeconds)
+            }
         }
-    }
 
     @Test
-    fun `a chosen folder is stored and shown`() = runTest(mainRule.dispatcher) {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            awaitItem()
+    fun `a chosen folder is stored and shown`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
 
-            viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
+                viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
 
-            assertEquals("content://com.android.externalstorage.documents/tree/primary%3AMovies", awaitItem().recordingsFolder)
+                assertEquals(
+                    "content://com.android.externalstorage.documents/tree/primary%3AMovies",
+                    awaitItem().recordingsFolder,
+                )
+            }
         }
-    }
 
     @Test
-    fun `going back to the default folder clears the choice`() = runTest(mainRule.dispatcher) {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            awaitItem()
-            viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
-            awaitItem()
+    fun `going back to the default folder clears the choice`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
+                viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
+                awaitItem()
 
-            viewModel.onFolderChange(null)
+                viewModel.onFolderChange(null)
 
-            assertEquals(null, awaitItem().recordingsFolder)
+                assertEquals(null, awaitItem().recordingsFolder)
+            }
         }
-    }
 
     @Test
-    fun `one change does not undo another`() = runTest(mainRule.dispatcher) {
-        val viewModel = viewModel()
-        viewModel.uiState.test {
-            awaitItem()
-            viewModel.onThemeModeChange(ThemeMode.Light)
-            awaitItem()
+    fun `one change does not undo another`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
+                viewModel.onThemeModeChange(ThemeMode.Light)
+                awaitItem()
 
-            viewModel.onCountdownChange(3)
+                viewModel.onCountdownChange(3)
 
-            val state = awaitItem()
-            assertEquals(ThemeMode.Light, state.themeMode)
-            assertEquals(3, state.countdownSeconds)
+                val state = awaitItem()
+                assertEquals(ThemeMode.Light, state.themeMode)
+                assertEquals(3, state.countdownSeconds)
+            }
         }
-    }
 }

@@ -6,12 +6,13 @@ import java.util.Locale
 
 enum class RecordingSort { Newest, Oldest, Largest, Smallest }
 
-internal fun List<Recording>.sortedWith(sort: RecordingSort): List<Recording> = when (sort) {
-    RecordingSort.Newest -> sortedByDescending { it.lastModified }
-    RecordingSort.Oldest -> sortedBy { it.lastModified }
-    RecordingSort.Largest -> sortedByDescending { it.sizeBytes }
-    RecordingSort.Smallest -> sortedBy { it.sizeBytes }
-}
+internal fun List<Recording>.sortedWith(sort: RecordingSort): List<Recording> =
+    when (sort) {
+        RecordingSort.Newest -> sortedByDescending { it.lastModified }
+        RecordingSort.Oldest -> sortedBy { it.lastModified }
+        RecordingSort.Largest -> sortedByDescending { it.sizeBytes }
+        RecordingSort.Smallest -> sortedBy { it.sizeBytes }
+    }
 
 /** Keeps recordings whose name contains [query], ignoring case and accents. */
 internal fun List<Recording>.search(query: String): List<Recording> {
@@ -35,5 +36,4 @@ fun formatDuration(millis: Long): String {
 
 private val DIACRITICS = Regex("\\p{Mn}+")
 
-private fun String.withoutAccents(): String =
-    DIACRITICS.replace(Normalizer.normalize(this, Normalizer.Form.NFD), "")
+private fun String.withoutAccents(): String = DIACRITICS.replace(Normalizer.normalize(this, Normalizer.Form.NFD), "")

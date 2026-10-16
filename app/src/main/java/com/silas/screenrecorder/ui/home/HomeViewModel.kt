@@ -40,11 +40,12 @@ class HomeViewModel(
     deviceAudioSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
     private val settings: SettingsRepository,
 ) : ViewModel() {
-    private val audioModes = buildList {
-        add(AudioMode.NONE)
-        add(AudioMode.MIC)
-        if (deviceAudioSupported) add(AudioMode.DEVICE)
-    }
+    private val audioModes =
+        buildList {
+            add(AudioMode.NONE)
+            add(AudioMode.MIC)
+            if (deviceAudioSupported) add(AudioMode.DEVICE)
+        }
     private val options = MutableStateFlow(HomeUiState(audioModes = audioModes))
 
     /** Set once the user changes something, so a late read of the saved choices cannot undo it. */
@@ -54,22 +55,25 @@ class HomeViewModel(
         viewModelScope.launch { restoreSavedChoices() }
     }
 
-    val uiState: StateFlow<HomeUiState> = combine(options, recordingState) { options, recording ->
-        options.copy(recordingState = recording)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), options.value)
+    val uiState: StateFlow<HomeUiState> =
+        combine(options, recordingState) { options, recording ->
+            options.copy(recordingState = recording)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), options.value)
 
     fun onQualityChange(quality: VideoQuality) = change { it.copy(quality = quality) }
 
     fun onAudioModeChange(mode: AudioMode) = change { it.copy(audioMode = mode) }
 
     /** A floating button and a clean screen contradict each other, so turning one on turns the other off. */
-    fun onOverlayChange(show: Boolean) = change {
-        it.copy(showOverlay = show, cleanScreen = if (show) false else it.cleanScreen)
-    }
+    fun onOverlayChange(show: Boolean) =
+        change {
+            it.copy(showOverlay = show, cleanScreen = if (show) false else it.cleanScreen)
+        }
 
-    fun onCleanScreenChange(enabled: Boolean) = change {
-        it.copy(cleanScreen = enabled, showOverlay = if (enabled) false else it.showOverlay)
-    }
+    fun onCleanScreenChange(enabled: Boolean) =
+        change {
+            it.copy(cleanScreen = enabled, showOverlay = if (enabled) false else it.showOverlay)
+        }
 
     private fun change(transform: (HomeUiState) -> HomeUiState) {
         touched = true

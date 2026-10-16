@@ -1,8 +1,8 @@
 package com.silas.screenrecorder.data
 
 import android.content.Context
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import java.io.File
 import java.util.Date
@@ -40,7 +40,10 @@ class RecordingsRepository(
 
     suspend fun newTemporaryFile(now: Date = Date()): File = currentStore().newTemporaryFile(now)
 
-    suspend fun publish(temporary: File, metadata: RecordingMetadata): PublishOutcome {
+    suspend fun publish(
+        temporary: File,
+        metadata: RecordingMetadata,
+    ): PublishOutcome {
         val store = currentStore()
         try {
             return PublishOutcome.Saved(store.publish(temporary, metadata))
@@ -60,7 +63,10 @@ class RecordingsRepository(
 
     companion object {
         /** A repository that only knows one folder of the app. */
-        fun forFolder(directory: File, io: CoroutineDispatcher = Dispatchers.IO): RecordingsRepository {
+        fun forFolder(
+            directory: File,
+            io: CoroutineDispatcher = Dispatchers.IO,
+        ): RecordingsRepository {
             val store = AppFolderStore(directory, io)
             return RecordingsRepository(currentStore = { store }, fallbackStore = store)
         }

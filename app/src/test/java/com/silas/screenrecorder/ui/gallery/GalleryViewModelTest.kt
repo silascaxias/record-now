@@ -14,6 +14,7 @@ import java.io.File
 
 class GalleryViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
+
     @get:Rule val folder = TemporaryFolder()
 
     private val directory by lazy { File(folder.root, "Recordings").apply { mkdirs() } }
@@ -21,11 +22,14 @@ class GalleryViewModelTest {
         GalleryViewModel(RecordingsRepository.forFolder(directory, mainRule.dispatcher))
     }
 
-    private fun video(name: String, modified: Long, content: String = "x") =
-        File(directory, name).apply {
-            writeText(content)
-            setLastModified(modified)
-        }
+    private fun video(
+        name: String,
+        modified: Long,
+        content: String = "x",
+    ) = File(directory, name).apply {
+        writeText(content)
+        setLastModified(modified)
+    }
 
     @Test
     fun `before the first load the screen is loading with nothing listed`() {
@@ -36,124 +40,137 @@ class GalleryViewModelTest {
     }
 
     @Test
-    fun `refresh lists recordings newest first and stops loading`() = runTest(mainRule.dispatcher) {
-        video("old.mp4", 1_000_000)
-        video("new.mp4", 2_000_000)
+    fun `refresh lists recordings newest first and stops loading`() =
+        runTest(mainRule.dispatcher) {
+            video("old.mp4", 1_000_000)
+            video("new.mp4", 2_000_000)
 
-        viewModel.refresh()
+            viewModel.refresh()
 
-        val state = viewModel.uiState.value
-        assertFalse(state.isLoading)
-        assertEquals(listOf("new.mp4", "old.mp4"), state.recordings.map { it.name })
-    }
-
-    @Test
-    fun `an empty folder results in an empty list that is not loading`() = runTest(mainRule.dispatcher) {
-        viewModel.refresh()
-
-        assertFalse(viewModel.uiState.value.isLoading)
-        assertTrue(viewModel.uiState.value.recordings.isEmpty())
-    }
+            val state = viewModel.uiState.value
+            assertFalse(state.isLoading)
+            assertEquals(listOf("new.mp4", "old.mp4"), state.recordings.map { it.name })
+        }
 
     @Test
-    fun `deleting removes the file from disk and from the list`() = runTest(mainRule.dispatcher) {
-        val doomed = video("doomed.mp4", 1_000_000)
-        video("kept.mp4", 2_000_000)
-        viewModel.refresh()
+    fun `an empty folder results in an empty list that is not loading`() =
+        runTest(mainRule.dispatcher) {
+            viewModel.refresh()
 
-        viewModel.delete(viewModel.uiState.value.recordings.single { it.name == "doomed.mp4" })
-
-        assertFalse(doomed.exists())
-        assertEquals(listOf("kept.mp4"), viewModel.uiState.value.recordings.map { it.name })
-        assertFalse(viewModel.uiState.value.deleteFailed)
-    }
+            assertFalse(viewModel.uiState.value.isLoading)
+            assertTrue(viewModel.uiState.value.recordings.isEmpty())
+        }
 
     @Test
-    fun `a failed delete is reported once and can be acknowledged`() = runTest(mainRule.dispatcher) {
-        val file = video("ghost.mp4", 1_000_000)
-        viewModel.refresh()
-        val recording = viewModel.uiState.value.recordings.single()
-        file.delete()
+    fun `deleting removes the file from disk and from the list`() =
+        runTest(mainRule.dispatcher) {
+            val doomed = video("doomed.mp4", 1_000_000)
+            video("kept.mp4", 2_000_000)
+            viewModel.refresh()
 
-        viewModel.delete(recording)
-        assertTrue(viewModel.uiState.value.deleteFailed)
+            viewModel.delete(viewModel.uiState.value.recordings.single { it.name == "doomed.mp4" })
 
-        viewModel.onDeleteFailureShown()
-        assertFalse(viewModel.uiState.value.deleteFailed)
-    }
-
-    @Test
-    fun `searching narrows the visible list but not the totals`() = runTest(mainRule.dispatcher) {
-        video("Gravação_a.mp4", 1_000_000, content = "12345")
-        video("Gravação_b.mp4", 2_000_000, content = "123")
-        viewModel.refresh()
-
-        viewModel.onQueryChange("_b")
-
-        val state = viewModel.uiState.value
-        assertEquals(listOf("Gravação_b.mp4"), state.recordings.map { it.name })
-        assertEquals("_b", state.query)
-        assertEquals(2, state.totalCount)
-        assertEquals(8L, state.totalBytes)
-    }
+            assertFalse(doomed.exists())
+            assertEquals(listOf("kept.mp4"), viewModel.uiState.value.recordings.map { it.name })
+            assertFalse(viewModel.uiState.value.deleteFailed)
+        }
 
     @Test
-    fun `changing the sort reorders the list`() = runTest(mainRule.dispatcher) {
-        video("small.mp4", 3_000_000, content = "1")
-        video("big.mp4", 1_000_000, content = "12345")
-        viewModel.refresh()
+    fun `a failed delete is reported once and can be acknowledged`() =
+        runTest(mainRule.dispatcher) {
+            val file = video("ghost.mp4", 1_000_000)
+            viewModel.refresh()
+            val recording = viewModel.uiState.value.recordings.single()
+            file.delete()
 
-        viewModel.onSortChange(RecordingSort.Largest)
-        assertEquals(listOf("big.mp4", "small.mp4"), viewModel.uiState.value.recordings.map { it.name })
+            viewModel.delete(recording)
+            assertTrue(viewModel.uiState.value.deleteFailed)
 
-        viewModel.onSortChange(RecordingSort.Oldest)
-        assertEquals(listOf("big.mp4", "small.mp4"), viewModel.uiState.value.recordings.map { it.name })
-
-        viewModel.onSortChange(RecordingSort.Newest)
-        assertEquals(listOf("small.mp4", "big.mp4"), viewModel.uiState.value.recordings.map { it.name })
-    }
-
-    @Test
-    fun `the query and the sort survive a refresh`() = runTest(mainRule.dispatcher) {
-        video("keep.mp4", 1_000_000)
-        video("other.mp4", 2_000_000)
-        viewModel.refresh()
-        viewModel.onQueryChange("keep")
-        viewModel.onSortChange(RecordingSort.Oldest)
-
-        viewModel.refresh()
-
-        val state = viewModel.uiState.value
-        assertEquals("keep", state.query)
-        assertEquals(RecordingSort.Oldest, state.sort)
-        assertEquals(listOf("keep.mp4"), state.recordings.map { it.name })
-    }
+            viewModel.onDeleteFailureShown()
+            assertFalse(viewModel.uiState.value.deleteFailed)
+        }
 
     @Test
-    fun `a folder that cannot be read is flagged instead of shown as empty`() = runTest(mainRule.dispatcher) {
-        val unreadable = RecordingsRepository(currentStore = { FailingRecordingStore() }, fallbackStore = FailingRecordingStore(isDefault = true))
-        val viewModel = GalleryViewModel(unreadable)
+    fun `searching narrows the visible list but not the totals`() =
+        runTest(mainRule.dispatcher) {
+            video("Gravação_a.mp4", 1_000_000, content = "12345")
+            video("Gravação_b.mp4", 2_000_000, content = "123")
+            viewModel.refresh()
 
-        viewModel.refresh()
+            viewModel.onQueryChange("_b")
 
-        val state = viewModel.uiState.value
-        assertTrue(state.folderUnavailable)
-        assertFalse(state.isLoading)
-        assertTrue(state.recordings.isEmpty())
-    }
-
-    @Test
-    fun `a readable folder is not flagged`() = runTest(mainRule.dispatcher) {
-        viewModel.refresh()
-
-        assertFalse(viewModel.uiState.value.folderUnavailable)
-    }
+            val state = viewModel.uiState.value
+            assertEquals(listOf("Gravação_b.mp4"), state.recordings.map { it.name })
+            assertEquals("_b", state.query)
+            assertEquals(2, state.totalCount)
+            assertEquals(8L, state.totalBytes)
+        }
 
     @Test
-    fun `storage information is available after loading`() = runTest(mainRule.dispatcher) {
-        viewModel.refresh()
+    fun `changing the sort reorders the list`() =
+        runTest(mainRule.dispatcher) {
+            video("small.mp4", 3_000_000, content = "1")
+            video("big.mp4", 1_000_000, content = "12345")
+            viewModel.refresh()
 
-        val storage = viewModel.uiState.value.storage
-        assertTrue(storage != null && storage.totalBytes > 0)
-    }
+            viewModel.onSortChange(RecordingSort.Largest)
+            assertEquals(listOf("big.mp4", "small.mp4"), viewModel.uiState.value.recordings.map { it.name })
+
+            viewModel.onSortChange(RecordingSort.Oldest)
+            assertEquals(listOf("big.mp4", "small.mp4"), viewModel.uiState.value.recordings.map { it.name })
+
+            viewModel.onSortChange(RecordingSort.Newest)
+            assertEquals(listOf("small.mp4", "big.mp4"), viewModel.uiState.value.recordings.map { it.name })
+        }
+
+    @Test
+    fun `the query and the sort survive a refresh`() =
+        runTest(mainRule.dispatcher) {
+            video("keep.mp4", 1_000_000)
+            video("other.mp4", 2_000_000)
+            viewModel.refresh()
+            viewModel.onQueryChange("keep")
+            viewModel.onSortChange(RecordingSort.Oldest)
+
+            viewModel.refresh()
+
+            val state = viewModel.uiState.value
+            assertEquals("keep", state.query)
+            assertEquals(RecordingSort.Oldest, state.sort)
+            assertEquals(listOf("keep.mp4"), state.recordings.map { it.name })
+        }
+
+    @Test
+    fun `a folder that cannot be read is flagged instead of shown as empty`() =
+        runTest(mainRule.dispatcher) {
+            val unreadable =
+                RecordingsRepository(currentStore = {
+                    FailingRecordingStore()
+                }, fallbackStore = FailingRecordingStore(isDefault = true))
+            val viewModel = GalleryViewModel(unreadable)
+
+            viewModel.refresh()
+
+            val state = viewModel.uiState.value
+            assertTrue(state.folderUnavailable)
+            assertFalse(state.isLoading)
+            assertTrue(state.recordings.isEmpty())
+        }
+
+    @Test
+    fun `a readable folder is not flagged`() =
+        runTest(mainRule.dispatcher) {
+            viewModel.refresh()
+
+            assertFalse(viewModel.uiState.value.folderUnavailable)
+        }
+
+    @Test
+    fun `storage information is available after loading`() =
+        runTest(mainRule.dispatcher) {
+            viewModel.refresh()
+
+            val storage = viewModel.uiState.value.storage
+            assertTrue(storage != null && storage.totalBytes > 0)
+        }
 }

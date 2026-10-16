@@ -5,7 +5,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class VideoQualityTest {
-
     @Test
     fun `bitrates grow with quality`() {
         assertEquals(5_000_000, VideoQuality.P720.bitrate)

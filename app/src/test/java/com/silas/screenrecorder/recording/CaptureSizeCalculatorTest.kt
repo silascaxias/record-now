@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CaptureSizeCalculatorTest {
-
     @Test
     fun `720p scales the longest side down to 1280 and keeps the aspect ratio`() {
         val size = CaptureSizeCalculator.calculate(1080, 2400, VideoQuality.P720)

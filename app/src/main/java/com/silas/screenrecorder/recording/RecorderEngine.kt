@@ -41,16 +41,20 @@ class RecorderEngine(
             audio = AudioCapture.create(appContext, projection, config.audioMode, ::audioClockMicros)
         }
 
-        projection.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() = requestStop()
-        }, main)
+        projection.registerCallback(
+            object : MediaProjection.Callback() {
+                override fun onStop() = requestStop()
+            },
+            main,
+        )
 
         videoEncoder.start()
         audio?.start()
-        virtualDisplay = projection.createVirtualDisplay(
-            VIRTUAL_DISPLAY_NAME, config.size.width, config.size.height, config.densityDpi,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, videoEncoder.inputSurface, null, null,
-        )
+        virtualDisplay =
+            projection.createVirtualDisplay(
+                VIRTUAL_DISPLAY_NAME, config.size.width, config.size.height, config.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, videoEncoder.inputSurface, null, null,
+            )
         running.set(true)
     }
 
@@ -132,7 +136,12 @@ class RecorderEngine(
         }
     }
 
-    private fun drain(codec: MediaCodec, info: MediaCodec.BufferInfo, track: Track, alreadyEos: Boolean): Boolean {
+    private fun drain(
+        codec: MediaCodec,
+        info: MediaCodec.BufferInfo,
+        track: Track,
+        alreadyEos: Boolean,
+    ): Boolean {
         if (alreadyEos) return true
         val sink = checkNotNull(muxer)
         while (true) {

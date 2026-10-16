@@ -11,9 +11,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(private val repository: SettingsRepository) : ViewModel() {
-
-    val uiState: StateFlow<AppSettings> = repository.settings
-        .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
+    val uiState: StateFlow<AppSettings> =
+        repository.settings
+            .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
     fun onRememberChoicesChange(enabled: Boolean) = change { it.copy(rememberChoices = enabled) }
 

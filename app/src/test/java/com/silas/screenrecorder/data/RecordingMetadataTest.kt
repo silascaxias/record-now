@@ -19,6 +19,13 @@ class RecordingMetadataTest {
     }
 
     @Test
+    fun `a recording of the removed microphone and device mode is read as a microphone one`() {
+        val metadata = RecordingMetadata.parse("quality=P720\naudio=BOTH\n")
+
+        assertEquals(RecordingMetadata(VideoQuality.P720, AudioMode.MIC), metadata)
+    }
+
+    @Test
     fun `text without the expected keys is not metadata`() {
         assertNull(RecordingMetadata.parse(""))
         assertNull(RecordingMetadata.parse("quality=P720"))

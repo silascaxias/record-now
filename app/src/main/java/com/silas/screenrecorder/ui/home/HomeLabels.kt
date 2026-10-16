@@ -29,7 +29,6 @@ internal fun AudioMode.titleRes(): Int =
         AudioMode.NONE -> R.string.audio_none
         AudioMode.MIC -> R.string.audio_mic
         AudioMode.DEVICE -> R.string.audio_device
-        AudioMode.BOTH -> R.string.audio_both
     }
 
 @StringRes
@@ -38,7 +37,6 @@ internal fun AudioMode.descriptionRes(): Int =
         AudioMode.NONE -> R.string.audio_none_description
         AudioMode.MIC -> R.string.audio_mic_description
         AudioMode.DEVICE -> R.string.audio_device_description
-        AudioMode.BOTH -> R.string.audio_both_description
     }
 
 @DrawableRes
@@ -47,7 +45,6 @@ internal fun AudioMode.iconRes(): Int =
         AudioMode.NONE -> R.drawable.ic_volume_off
         AudioMode.MIC -> R.drawable.ic_mic
         AudioMode.DEVICE -> R.drawable.ic_volume_up
-        AudioMode.BOTH -> R.drawable.ic_mic
     }
 
 /** Null while idle: the status line only appears during a recording. */

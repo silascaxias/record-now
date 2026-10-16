@@ -65,10 +65,12 @@ class RecorderEngine(
     fun setPaused(value: Boolean) {
         if (!running.get() || paused.get() == value) return
         if (value) {
+            audio?.setPaused(true)
             pauseClock.begin()
             paused.set(true)
         } else {
             pauseClock.end()
+            audio?.setPaused(false)
             paused.set(false)
             video?.requestKeyFrame()
         }
@@ -78,6 +80,7 @@ class RecorderEngine(
         if (!running.compareAndSet(true, false)) return
         if (paused.get()) {
             pauseClock.end()
+            audio?.setPaused(false)
             paused.set(false)
         }
     }
@@ -113,26 +116,18 @@ class RecorderEngine(
         var videoEos = false
         var audioEos = audioCapture == null
         var videoInputEnded = false
-        var audioInputEnded = audioCapture == null
         val videoInfo = MediaCodec.BufferInfo()
         val audioInfo = MediaCodec.BufferInfo()
         while (!videoEos || !audioEos) {
-            if (running.get()) {
-                audioCapture?.feed(end = false, paused = paused.get())
-            } else {
-                if (!videoInputEnded) {
-                    videoInputEnded = true
-                    videoEncoder.signalEndOfInput()
-                    audioCapture?.stopRecording()
-                }
-                if (!audioInputEnded && audioCapture != null) {
-                    audioInputEnded = audioCapture.feed(end = true, paused = paused.get())
-                }
+            if (!running.get() && !videoInputEnded) {
+                videoInputEnded = true
+                videoEncoder.signalEndOfInput()
+                audioCapture?.finish()
             }
 
             videoEos = drain(videoEncoder.codec, videoInfo, Track.VIDEO, videoEos)
             if (audioCapture != null) audioEos = drain(audioCapture.codec, audioInfo, Track.AUDIO, audioEos)
-            if (running.get()) Thread.sleep(LOOP_SLEEP_MS)
+            Thread.sleep(LOOP_SLEEP_MS)
         }
     }
 

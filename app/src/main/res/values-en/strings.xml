@@ -28,7 +28,7 @@
     <string name="audio_none">No audio</string>
     <string name="audio_none_description">Records only the screen image.</string>
     <string name="audio_mic">Microphone</string>
-    <string name="audio_mic_description">Records microphone audio.</string>
+    <string name="audio_mic_description">Records microphone audio. Needs headphones so the sound of the app does not get into the recording.</string>
     <string name="audio_device">Device audio</string>
     <string name="audio_device_description">Records the sound from your device (games, videos, etc.).</string>
     <string name="card_expanded">Expanded</string>
@@ -43,6 +43,8 @@
     <string name="toast_overlay_permission">Allow display over other apps and tap start again.</string>
     <string name="toast_capture_denied">Capture not allowed.</string>
     <string name="toast_audio_needs_microphone">The selected audio mode needs the microphone.</string>
+    <string name="toast_microphone_needs_headphones">To record only the microphone, connect headphones. Through the speaker the sound of the app gets into the recording.</string>
+    <string name="toast_headphones_removed">The headphones were removed: the recording ended so the sound of the app does not get in through the microphone.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

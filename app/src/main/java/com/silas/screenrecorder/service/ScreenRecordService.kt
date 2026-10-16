@@ -52,6 +52,8 @@ class ScreenRecordService : Service() {
         )
     }
 
+    private val headphoneGuard by lazy { HeadphoneGuard(this, onSpeaker = ::stopBecauseHeadphonesCameOff) }
+
     private var engine: RecorderEngine? = null
 
     /** Between the user's consent and the first frame, while a countdown may be running. */
@@ -172,6 +174,7 @@ class ScreenRecordService : Service() {
             RecordingStateHolder.update(RecordingState.Recording)
             notifications.update(paused = false)
             autoStop.start()
+            if (request.audioMode == AudioMode.MIC) headphoneGuard.start()
             encodeInBackground(recorder, output, RecordingMetadata(request.quality, request.audioMode))
         } catch (error: Throwable) {
             recorder.abortStart()
@@ -240,6 +243,12 @@ class ScreenRecordService : Service() {
         engine?.requestStop()
     }
 
+    /** Without headphones the microphone would pick up the sound of the app, so the recording ends and is kept. */
+    private fun stopBecauseHeadphonesCameOff() {
+        Toast.makeText(this, R.string.toast_headphones_removed, Toast.LENGTH_LONG).show()
+        engine?.requestStop()
+    }
+
     private fun beginForeground(audioMode: AudioMode) {
         val notification = notifications.build(paused = false)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -267,6 +276,7 @@ class ScreenRecordService : Service() {
     ) {
         engine = null
         autoStop.stop()
+        headphoneGuard.stop()
         if (error != null || !output.exists() || output.length() == 0L) {
             discard(output)
             val message =
@@ -335,6 +345,7 @@ class ScreenRecordService : Service() {
 
     override fun onDestroy() {
         autoStop.stop()
+        headphoneGuard.stop()
         engine?.requestStop()
         countdownOverlay?.hide()
         pendingProjection?.stop()

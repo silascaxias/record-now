@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.recording.AudioMode
+import com.silas.screenrecorder.recording.OutputRoute
 import com.silas.screenrecorder.service.RecordingState
 import com.silas.screenrecorder.service.RecordingStateHolder
 import com.silas.screenrecorder.service.ScreenRecordService
@@ -60,6 +61,11 @@ class RecordingStarter(
         }
         if (options.audioMode != AudioMode.NONE && !hasMicrophonePermission()) {
             audioPermission.launch(Manifest.permission.RECORD_AUDIO)
+            return
+        }
+        if (options.audioMode == AudioMode.MIC && !OutputRoute.mediaAvoidsSpeaker(activity)) {
+            toast(R.string.toast_microphone_needs_headphones, Toast.LENGTH_LONG)
+            onNotStarted()
             return
         }
         if (options.overlayVisible && !Settings.canDrawOverlays(activity)) {

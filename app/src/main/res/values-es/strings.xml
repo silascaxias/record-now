@@ -28,7 +28,7 @@
     <string name="audio_none">Sin audio</string>
     <string name="audio_none_description">Graba solo la imagen de la pantalla.</string>
     <string name="audio_mic">Micrófono</string>
-    <string name="audio_mic_description">Graba el audio del micrófono.</string>
+    <string name="audio_mic_description">Graba el audio del micrófono. Requiere auriculares para que el sonido de la app no entre en la grabación.</string>
     <string name="audio_device">Audio del dispositivo</string>
     <string name="audio_device_description">Graba el sonido del dispositivo (juegos, videos, etc.).</string>
     <string name="card_expanded">Expandido</string>
@@ -43,6 +43,8 @@
     <string name="toast_overlay_permission">Autoriza la superposición y toca iniciar de nuevo.</string>
     <string name="toast_capture_denied">Captura no autorizada.</string>
     <string name="toast_audio_needs_microphone">El modo de audio seleccionado necesita el micrófono.</string>
+    <string name="toast_microphone_needs_headphones">Para grabar solo el micrófono, conecta unos auriculares. Por el altavoz el sonido de la app entra en la grabación.</string>
+    <string name="toast_headphones_removed">Se quitaron los auriculares: la grabación terminó para que el sonido de la app no entre por el micrófono.</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>

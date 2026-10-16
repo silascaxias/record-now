@@ -48,7 +48,6 @@ class HomeViewModel(
             add(AudioMode.MIC)
             if (deviceAudioSupported) {
                 add(AudioMode.DEVICE)
-                add(AudioMode.BOTH)
             }
         }
     private val options = MutableStateFlow(HomeUiState(audioModes = audioModes))

@@ -44,13 +44,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val showHome = intent.getBooleanExtra(EXTRA_SHOW_HOME, false)
-        bubbleMode = !showHome && Settings.canDrawOverlays(this)
+        bubbleMode = wantsBubble()
         if (bubbleMode) {
             openBubble()
             return
         }
-        if (!showHome) requestOverlayPermission()
+        if (!intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) requestOverlayPermission()
         enableEdgeToEdge()
         if (needsNotificationPermission()) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         setContent {
@@ -70,6 +69,16 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /** The launcher icon reaches an open Home here instead of creating a new one, and still means "show the bubble". */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        bubbleMode = wantsBubble()
+        if (bubbleMode) openBubble()
+    }
+
+    private fun wantsBubble() = !intent.getBooleanExtra(EXTRA_SHOW_HOME, false) && Settings.canDrawOverlays(this)
 
     private fun openBubble() {
         if (needsNotificationPermission()) {

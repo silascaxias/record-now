@@ -43,6 +43,15 @@ class ScreenRecordService : Service() {
 
     private val settings by lazy { SettingsRepository.create(this) }
 
+    private val autoStop by lazy {
+        AutoStopWatcher(
+            scope = scope,
+            settings = { settings.settings.first() },
+            freeBytes = { recordings.storage()?.freeBytes },
+            onReason = ::stopAutomatically,
+        )
+    }
+
     private var engine: RecorderEngine? = null
 
     /** Between the user's consent and the first frame, while a countdown may be running. */
@@ -162,6 +171,7 @@ class ScreenRecordService : Service() {
             engine = recorder
             RecordingStateHolder.update(RecordingState.Recording)
             notifications.update(paused = false)
+            autoStop.start()
             encodeInBackground(recorder, output, RecordingMetadata(request.quality, request.audioMode))
         } catch (error: Throwable) {
             recorder.abortStart()
@@ -215,8 +225,19 @@ class ScreenRecordService : Service() {
     private fun setPaused(value: Boolean) {
         val recorder = engine ?: return
         recorder.setPaused(value)
+        autoStop.setPaused(value)
         RecordingStateHolder.update(if (value) RecordingState.Paused else RecordingState.Recording)
         notifications.update(paused = value)
+    }
+
+    private fun stopAutomatically(reason: AutoStopReason) {
+        val message =
+            when (reason) {
+                AutoStopReason.TimeLimit -> R.string.auto_stop_time_limit_reached
+                AutoStopReason.LowStorage -> R.string.auto_stop_low_storage
+            }
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        engine?.requestStop()
     }
 
     private fun beginForeground(audioMode: AudioMode) {
@@ -245,6 +266,7 @@ class ScreenRecordService : Service() {
         error: Throwable?,
     ) {
         engine = null
+        autoStop.stop()
         if (error != null || !output.exists() || output.length() == 0L) {
             discard(output)
             val message =
@@ -312,6 +334,7 @@ class ScreenRecordService : Service() {
         }
 
     override fun onDestroy() {
+        autoStop.stop()
         engine?.requestStop()
         countdownOverlay?.hide()
         pendingProjection?.stop()

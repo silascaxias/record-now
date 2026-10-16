@@ -38,6 +38,7 @@ class GalleryActivity : ComponentActivity() {
                     loadPreview = viewModel::preview,
                     onResume = viewModel::refresh,
                     onPlay = ::playRecording,
+                    onTrim = ::trimRecording,
                     onShare = ::shareRecording,
                     onDelete = viewModel::delete,
                     onDeleteFailureShown = viewModel::onDeleteFailureShown,

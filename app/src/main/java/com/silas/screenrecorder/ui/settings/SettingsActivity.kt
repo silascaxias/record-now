@@ -46,6 +46,8 @@ class SettingsActivity : ComponentActivity() {
                     appVersion = version,
                     onRememberChoicesChange = viewModel::onRememberChoicesChange,
                     onCountdownChange = viewModel::onCountdownChange,
+                    onAutoStopChange = viewModel::onAutoStopChange,
+                    onStopOnLowStorageChange = viewModel::onStopOnLowStorageChange,
                     onThemeModeChange = viewModel::onThemeModeChange,
                     onChooseFolder = { pickFolder.launch(null) },
                     onResetFolder = ::useDefaultFolder,

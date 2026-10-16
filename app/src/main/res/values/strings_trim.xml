@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trim_action">Cortar</string>
+    <string name="trim_title">Cortar gravação</string>
+    <string name="trim_save">Salvar corte</string>
+    <string name="trim_saving">Salvando…</string>
+    <string name="trim_saved">Corte salvo: %1$s</string>
+    <string name="trim_failed">Não foi possível cortar a gravação.</string>
+    <string name="trim_too_short">Escolha um trecho de pelo menos 1 segundo.</string>
+</resources>

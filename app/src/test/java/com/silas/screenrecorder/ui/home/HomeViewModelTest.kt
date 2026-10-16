@@ -95,7 +95,10 @@ class HomeViewModelTest {
     fun `device audio is offered only where the platform supports it`() =
         runTest(mainRule.dispatcher) {
             viewModel(deviceAudioSupported = true).uiState.test {
-                assertEquals(listOf(AudioMode.NONE, AudioMode.MIC, AudioMode.DEVICE), awaitItem().audioModes)
+                assertEquals(
+                    listOf(AudioMode.NONE, AudioMode.MIC, AudioMode.DEVICE, AudioMode.BOTH),
+                    awaitItem().audioModes,
+                )
             }
             viewModel(deviceAudioSupported = false).uiState.test {
                 assertEquals(listOf(AudioMode.NONE, AudioMode.MIC), awaitItem().audioModes)
@@ -117,6 +120,33 @@ class HomeViewModelTest {
 
                 viewModel.onOverlayChange(true)
                 assertEquals(true, awaitItem().showOverlay)
+            }
+        }
+
+    @Test
+    fun `choosing to record a single app is reflected in the state and saved`() =
+        runTest(mainRule.dispatcher) {
+            val settings = newSettings()
+            val viewModel = viewModel(settings = settings)
+            viewModel.uiState.test {
+                assertEquals(false, awaitItem().chooseContent)
+
+                viewModel.onChooseContentChange(true)
+                assertEquals(true, awaitItem().chooseContent)
+                cancelAndIgnoreRemainingEvents()
+            }
+
+            assertEquals(true, settings.settings.first().chooseContent)
+        }
+
+    @Test
+    fun `the saved choice of content is restored`() =
+        runTest(mainRule.dispatcher) {
+            val settings = newSettings()
+            settings.update { it.copy(chooseContent = true) }
+
+            viewModel(settings = settings).uiState.test {
+                assertEquals(true, awaitItem().chooseContent)
             }
         }
 

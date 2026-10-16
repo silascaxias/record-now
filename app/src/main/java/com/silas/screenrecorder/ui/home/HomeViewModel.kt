@@ -21,6 +21,8 @@ data class HomeUiState(
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.NONE,
     val showOverlay: Boolean = false,
+    /** Android 14+: the system asks whether to record the whole screen or a single app. */
+    val chooseContent: Boolean = false,
     /** Nothing is drawn over the screen; pause and stop live only in the notification. */
     val cleanScreen: Boolean = true,
     val recordingState: RecordingState = RecordingState.Idle,
@@ -44,7 +46,10 @@ class HomeViewModel(
         buildList {
             add(AudioMode.NONE)
             add(AudioMode.MIC)
-            if (deviceAudioSupported) add(AudioMode.DEVICE)
+            if (deviceAudioSupported) {
+                add(AudioMode.DEVICE)
+                add(AudioMode.BOTH)
+            }
         }
     private val options = MutableStateFlow(HomeUiState(audioModes = audioModes))
 
@@ -70,6 +75,8 @@ class HomeViewModel(
             it.copy(showOverlay = show, cleanScreen = if (show) false else it.cleanScreen)
         }
 
+    fun onChooseContentChange(value: Boolean) = change { it.copy(chooseContent = value) }
+
     fun onCleanScreenChange(enabled: Boolean) =
         change {
             it.copy(cleanScreen = enabled, showOverlay = if (enabled) false else it.showOverlay)
@@ -90,6 +97,7 @@ class HomeViewModel(
                 audioMode = saved.audioMode.takeIf { mode -> mode in audioModes } ?: AudioMode.NONE,
                 cleanScreen = saved.cleanScreen,
                 showOverlay = saved.showOverlay,
+                chooseContent = saved.chooseContent,
             )
         }
     }
@@ -106,6 +114,7 @@ class HomeViewModel(
                         audioMode = choices.audioMode,
                         cleanScreen = choices.cleanScreen,
                         showOverlay = choices.showOverlay,
+                        chooseContent = choices.chooseContent,
                     )
                 }
             }

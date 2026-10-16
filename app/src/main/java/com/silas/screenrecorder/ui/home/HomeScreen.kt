@@ -1,5 +1,6 @@
 package com.silas.screenrecorder.ui.home
 
+import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ fun HomeScreen(
     onAudioModeChange: (AudioMode) -> Unit,
     onOverlayChange: (Boolean) -> Unit,
     onCleanScreenChange: (Boolean) -> Unit,
+    onChooseContentChange: (Boolean) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
     onOpenGallery: () -> Unit,
@@ -101,6 +103,8 @@ fun HomeScreen(
                 onCleanScreenChange = onCleanScreenChange,
                 showOverlay = state.showOverlay,
                 onOverlayChange = onOverlayChange,
+                chooseContent = state.chooseContent,
+                onChooseContentChange = onChooseContentChange,
                 expanded = extrasExpanded,
                 onExpandedChange = { extrasExpanded = it },
             )
@@ -358,6 +362,8 @@ private fun ExtrasCard(
     onCleanScreenChange: (Boolean) -> Unit,
     showOverlay: Boolean,
     onOverlayChange: (Boolean) -> Unit,
+    chooseContent: Boolean,
+    onChooseContentChange: (Boolean) -> Unit,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
 ) {
@@ -382,6 +388,14 @@ private fun ExtrasCard(
                 checked = showOverlay,
                 onCheckedChange = onOverlayChange,
             )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                SwitchRow(
+                    title = stringResource(R.string.home_choose_content),
+                    description = stringResource(R.string.home_choose_content_description),
+                    checked = chooseContent,
+                    onCheckedChange = onChooseContentChange,
+                )
+            }
         }
     }
 }

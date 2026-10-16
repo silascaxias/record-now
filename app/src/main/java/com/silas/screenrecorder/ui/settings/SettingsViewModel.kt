@@ -21,6 +21,10 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun onCountdownChange(seconds: Int) = change { it.copy(countdownSeconds = seconds) }
 
+    fun onAutoStopChange(minutes: Int) = change { it.copy(autoStopMinutes = minutes) }
+
+    fun onStopOnLowStorageChange(enabled: Boolean) = change { it.copy(stopOnLowStorage = enabled) }
+
     /** A tree URI as text, or null to go back to the default folder. */
     fun onFolderChange(folder: String?) = change { it.copy(recordingsFolder = folder) }
 

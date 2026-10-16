@@ -16,21 +16,25 @@ import android.media.projection.MediaProjection
 import android.os.Build
 import java.nio.ByteBuffer
 
-/** Microphone or playback capture, encoded to AAC. */
+/** Microphone, playback capture or both mixed together (one or two [records]), encoded to AAC. */
 internal class AudioCapture private constructor(
-    private val record: AudioRecord,
+    private val records: List<AudioRecord>,
     val codec: MediaCodec,
     /** Time stamped on audio going into the encoder; it must not include paused time. */
     private val clockMicros: () -> Long,
     private val discardBuffer: ByteBuffer,
 ) {
+    private val firstPcm = ByteArray(discardBuffer.capacity())
+    private val secondPcm = ByteArray(discardBuffer.capacity())
+    private val mixedPcm = ByteArray(discardBuffer.capacity())
+
     fun start() {
         codec.start()
-        record.startRecording()
+        for (record in records) record.startRecording()
     }
 
     fun stopRecording() {
-        runCatching { record.stop() }
+        for (record in records) runCatching { record.stop() }
     }
 
     /**
@@ -44,7 +48,7 @@ internal class AudioCapture private constructor(
     ): Boolean {
         if (paused && !end) {
             discardBuffer.clear()
-            record.read(discardBuffer, discardBuffer.capacity(), AudioRecord.READ_NON_BLOCKING)
+            for (record in records) record.read(discardBuffer, discardBuffer.capacity(), AudioRecord.READ_NON_BLOCKING)
             return false
         }
         val index = codec.dequeueInputBuffer(DEQUEUE_TIMEOUT_US)
@@ -60,16 +64,26 @@ internal class AudioCapture private constructor(
             codec.queueInputBuffer(index, 0, 0, nowMicros(), MediaCodec.BUFFER_FLAG_END_OF_STREAM)
             return true
         }
-        var read = record.read(input, input.remaining(), AudioRecord.READ_NON_BLOCKING)
-        if (read < 0) read = 0
-        codec.queueInputBuffer(index, 0, read, nowMicros(), 0)
+        codec.queueInputBuffer(index, 0, readInto(input), nowMicros(), 0)
         return false
+    }
+
+    private fun readInto(input: ByteBuffer): Int {
+        if (records.size == 1) {
+            return records[0].read(input, input.remaining(), AudioRecord.READ_NON_BLOCKING).coerceAtLeast(0)
+        }
+        val size = minOf(input.remaining(), mixedPcm.size)
+        val first = records[0].read(firstPcm, 0, size, AudioRecord.READ_NON_BLOCKING).coerceAtLeast(0)
+        val second = records[1].read(secondPcm, 0, size, AudioRecord.READ_NON_BLOCKING).coerceAtLeast(0)
+        val mixed = PcmMixer.mix(firstPcm, first, secondPcm, second, mixedPcm)
+        input.put(mixedPcm, 0, mixed)
+        return mixed
     }
 
     fun release() {
         runCatching { codec.stop() }
         runCatching { codec.release() }
-        runCatching { record.release() }
+        for (record in records) runCatching { record.release() }
     }
 
     private fun nowMicros() = clockMicros()
@@ -101,29 +115,36 @@ internal class AudioCapture private constructor(
                     .setChannelMask(channelMask)
                     .build()
 
-            val record =
-                if (mode == AudioMode.DEVICE) {
-                    buildPlaybackRecord(projection, pcm, bufferSize)
-                } else {
-                    AudioRecord.Builder()
-                        .setAudioSource(MediaRecorder.AudioSource.MIC)
-                        .setAudioFormat(pcm)
-                        .setBufferSizeInBytes(bufferSize)
-                        .build()
-                }
+            val records = mutableListOf<AudioRecord>()
             try {
-                if (record.state != AudioRecord.STATE_INITIALIZED) throw RecordingException.AudioCaptureUnavailable()
+                if (mode != AudioMode.DEVICE) records += buildMicRecord(pcm, bufferSize)
+                if (mode != AudioMode.MIC) records += buildPlaybackRecord(projection, pcm, bufferSize)
+                if (records.any { it.state != AudioRecord.STATE_INITIALIZED }) {
+                    throw RecordingException.AudioCaptureUnavailable()
+                }
                 return AudioCapture(
-                    record,
+                    records,
                     createAacEncoder(bufferSize),
                     clockMicros,
                     ByteBuffer.allocateDirect(bufferSize),
                 )
             } catch (error: Throwable) {
-                record.release()
+                records.forEach { it.release() }
                 throw error
             }
         }
+
+        // RECORD_AUDIO is verified at the top of create(), the only caller.
+        @SuppressLint("MissingPermission")
+        private fun buildMicRecord(
+            pcm: AudioFormat,
+            bufferSize: Int,
+        ): AudioRecord =
+            AudioRecord.Builder()
+                .setAudioSource(MediaRecorder.AudioSource.MIC)
+                .setAudioFormat(pcm)
+                .setBufferSizeInBytes(bufferSize)
+                .build()
 
         // RECORD_AUDIO is verified at the top of create(), the only caller.
         @SuppressLint("MissingPermission")

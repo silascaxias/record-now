@@ -30,8 +30,15 @@ data class AppSettings(
     val countdownSeconds: Int = 0,
     /** Tree URI (as text) of the folder chosen for recordings; null means the default folder. */
     val recordingsFolder: String? = null,
+    /** Minutes after which a recording stops by itself; one of [AUTO_STOP_OPTIONS], zero means never. */
+    val autoStopMinutes: Int = 0,
+    /** Stops a recording before the device runs out of space. */
+    val stopOnLowStorage: Boolean = true,
+    /** Lets the user pick the app or the whole screen in the system consent (Android 14+). */
+    val chooseContent: Boolean = false,
 ) {
     companion object {
         val COUNTDOWN_OPTIONS = listOf(0, 3, 5)
+        val AUTO_STOP_OPTIONS = listOf(0, 5, 15, 30, 60)
     }
 }

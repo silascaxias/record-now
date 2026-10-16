@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +64,7 @@ import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.Recording
 import com.silas.screenrecorder.data.RecordingPreview
 import com.silas.screenrecorder.ui.components.AppCard
+import com.silas.screenrecorder.ui.components.AppDropdownMenu
 import java.text.DateFormat
 import java.util.Date
 
@@ -266,7 +266,7 @@ private fun SortMenu(
         IconButton(onClick = { expanded = true }) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.gallery_more))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             for (option in RecordingSort.entries) {
                 DropdownMenuItem(
                     text = { Text(stringResource(option.labelRes())) },
@@ -424,7 +424,7 @@ private fun ItemMenu(
         IconButton(onClick = { expanded = true }, modifier = Modifier.size(32.dp)) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.gallery_more))
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        AppDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.gallery_play)) },
                 onClick = {

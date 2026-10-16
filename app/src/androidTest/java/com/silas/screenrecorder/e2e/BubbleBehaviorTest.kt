@@ -45,7 +45,7 @@ class BubbleBehaviorTest {
     }
 
     @Test
-    fun the_settings_action_opens_the_home_and_keeps_the_bubble() {
+    fun the_settings_action_opens_the_home_and_the_bubble_returns_when_the_app_leaves_the_screen() {
         robot.openApp()
         robot.awaitBubble()
         robot.expandBubble(R.string.overlay_settings_description)
@@ -53,7 +53,9 @@ class BubbleBehaviorTest {
         robot.tapAction(R.string.overlay_settings_description)
 
         assertTrue(robot.isHomeShown())
-        assertTrue(robot.isBubbleShown())
+        assertTrue(robot.awaitBubbleGone())
+        e2e.device.pressHome()
+        robot.awaitBubble()
     }
 
     @Test

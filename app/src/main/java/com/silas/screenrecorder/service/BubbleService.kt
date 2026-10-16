@@ -29,6 +29,7 @@ class BubbleService : Service() {
     private val vibrator by lazy { OverlayVibrator(this) }
 
     private var bubble: OverlayControls? = null
+    private var appScreens: AppScreens? = null
     private var announced = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -60,8 +61,15 @@ class BubbleService : Service() {
                         onClose = ::close,
                     ),
             )
+        val screens = AppScreens(application).also { it.register() }
+        appScreens = screens
         scope.launch {
-            combine(RecordingStateHolder.state, RecordingStateHolder.overlayRequested, BubblePolicy::modeFor)
+            combine(
+                RecordingStateHolder.state,
+                RecordingStateHolder.overlayRequested,
+                screens.isOpen,
+                BubblePolicy::modeFor,
+            )
                 .distinctUntilChanged()
                 .collect(::render)
         }
@@ -119,6 +127,7 @@ class BubbleService : Service() {
 
     override fun onDestroy() {
         bubble?.hide()
+        appScreens?.unregister()
         scope.cancel()
         super.onDestroy()
     }

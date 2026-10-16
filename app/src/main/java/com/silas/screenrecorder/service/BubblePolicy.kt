@@ -9,11 +9,21 @@ internal sealed interface BubbleMode {
 
 internal object BubblePolicy {
     /**
-     * The bubble is always there between recordings. While one runs it stays only when the user
-     * asked for it, and it leaves before the capture starts and while the file is saved so it
-     * never lands in the video.
+     * The bubble is always there between recordings, except over the app's own screens. While a
+     * recording runs it stays only when the user asked for it, and it leaves before the capture
+     * starts and while the file is saved so it never lands in the video.
      */
     fun modeFor(
+        state: RecordingState,
+        overlayRequested: Boolean,
+        appScreenOpen: Boolean,
+    ): BubbleMode =
+        when {
+            appScreenOpen -> BubbleMode.Hidden
+            else -> modeForRecording(state, overlayRequested)
+        }
+
+    private fun modeForRecording(
         state: RecordingState,
         overlayRequested: Boolean,
     ): BubbleMode =

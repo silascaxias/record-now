@@ -3,6 +3,7 @@ package com.silas.screenrecorder.service
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
+import android.graphics.PorterDuff
 import android.os.Build
 import android.view.Gravity
 import android.view.MotionEvent
@@ -71,6 +72,9 @@ internal class OverlayControls(
         }
 
     private var state = RecordingState.Idle
+
+    @DrawableRes
+    private var stateIcon = R.mipmap.ic_launcher_round
     private var expanded = false
     private var attached = false
     private var inCloseZone = false
@@ -115,7 +119,7 @@ internal class OverlayControls(
         when (state) {
             RecordingState.Recording -> bind(R.drawable.ic_overlay_pause, pauseSlot(), stopSlot())
             RecordingState.Paused -> bind(R.drawable.ic_overlay_play, resumeSlot(), stopSlot())
-            else -> bind(R.drawable.ic_overlay_record, recordSlot(), settingsSlot())
+            else -> bind(R.mipmap.ic_launcher_round, recordSlot(), settingsSlot())
         }
     }
 
@@ -124,9 +128,22 @@ internal class OverlayControls(
         first: Slot,
         second: Slot,
     ) {
-        handle.setImageResource(handleIcon)
+        stateIcon = handleIcon
+        refreshHandleIcon()
         first.applyTo(slotA)
         second.applyTo(slotB)
+    }
+
+    /**
+     * The handle is the app's own icon between recordings and whenever the panel is open; only while
+     * collapsed during a recording it shows the recording state, so the panel never repeats it.
+     */
+    private fun refreshHandleIcon() {
+        val icon = if (expanded) R.mipmap.ic_launcher_round else stateIcon
+        val isAppIcon = icon == R.mipmap.ic_launcher_round
+        handle.setImageResource(icon)
+        handle.setPadding(0, 0, 0, 0)
+        handle.scaleType = if (isAppIcon) ImageView.ScaleType.CENTER_CROP else ImageView.ScaleType.CENTER
     }
 
     private fun recordSlot() =
@@ -183,6 +200,7 @@ internal class OverlayControls(
         val visibility = if (value) View.VISIBLE else View.GONE
         slotA.visibility = visibility
         slotB.visibility = visibility
+        refreshHandleIcon()
     }
 
     private fun clampToDisplay() {
@@ -258,6 +276,7 @@ internal class OverlayControls(
         inCloseZone = value
         val background = if (value) R.drawable.overlay_circle_close else R.drawable.overlay_circle
         handle.background = context.getDrawable(background)
+        if (value) handle.setColorFilter(CLOSE_TINT, PorterDuff.Mode.SRC_ATOP) else handle.clearColorFilter()
         if (value) vibrator.confirmCloseZone()
     }
 
@@ -288,6 +307,7 @@ internal class OverlayControls(
     private companion object {
         const val BUTTON_SIZE_DP = 52
         const val GAP_DP = 8
+        const val CLOSE_TINT = 0x99DC2626.toInt()
         const val EXPANDED_WIDTH_DP = BUTTON_SIZE_DP * 3 + GAP_DP * 2
         const val START_MARGIN_DP = 16
         const val TOP_MARGIN_DP = 120

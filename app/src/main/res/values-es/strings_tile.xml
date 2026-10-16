@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_label">Grabar pantalla</string>
+    <string name="tile_subtitle_record">Toca para grabar</string>
+    <string name="tile_subtitle_stop">Toca para detener</string>
+    <string name="tile_subtitle_busy">Espera…</string>
+</resources>

@@ -42,6 +42,11 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
                 this[COUNTDOWN_SECONDS]?.takeIf { it in AppSettings.COUNTDOWN_OPTIONS }
                     ?: defaults.countdownSeconds,
             recordingsFolder = this[RECORDINGS_FOLDER],
+            autoStopMinutes =
+                this[AUTO_STOP_MINUTES]?.takeIf { it in AppSettings.AUTO_STOP_OPTIONS }
+                    ?: defaults.autoStopMinutes,
+            stopOnLowStorage = this[STOP_ON_LOW_STORAGE] ?: defaults.stopOnLowStorage,
+            chooseContent = this[CHOOSE_CONTENT] ?: defaults.chooseContent,
         )
     }
 
@@ -53,6 +58,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         this[SHOW_OVERLAY] = settings.showOverlay
         this[THEME_MODE] = settings.themeMode.name
         this[COUNTDOWN_SECONDS] = settings.countdownSeconds
+        this[AUTO_STOP_MINUTES] = settings.autoStopMinutes
+        this[STOP_ON_LOW_STORAGE] = settings.stopOnLowStorage
+        this[CHOOSE_CONTENT] = settings.chooseContent
         val folder = settings.recordingsFolder
         if (folder == null) remove(RECORDINGS_FOLDER) else this[RECORDINGS_FOLDER] = folder
     }
@@ -69,6 +77,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val COUNTDOWN_SECONDS = intPreferencesKey("countdown_seconds")
         private val RECORDINGS_FOLDER = stringPreferencesKey("recordings_folder")
+        private val AUTO_STOP_MINUTES = intPreferencesKey("auto_stop_minutes")
+        private val STOP_ON_LOW_STORAGE = booleanPreferencesKey("stop_on_low_storage")
+        private val CHOOSE_CONTENT = booleanPreferencesKey("choose_content")
 
         fun create(context: Context): SettingsRepository =
             SettingsRepository(context.applicationContext.settingsDataStore)

@@ -74,6 +74,7 @@ fun GalleryScreen(
     loadPreview: suspend (Recording) -> RecordingPreview,
     onResume: () -> Unit,
     onPlay: (Recording) -> Unit,
+    onTrim: (Recording) -> Unit,
     onShare: (Recording) -> Unit,
     onDelete: (Recording) -> Unit,
     onDeleteFailureShown: () -> Unit,
@@ -142,6 +143,7 @@ fun GalleryScreen(
                         recording = recording,
                         loadPreview = loadPreview,
                         onPlay = { onPlay(recording) },
+                        onTrim = { onTrim(recording) },
                         onShare = { onShare(recording) },
                         onDelete = { confirmDeleteFor = recording.name },
                     )
@@ -291,6 +293,7 @@ private fun RecordingCard(
     recording: Recording,
     loadPreview: suspend (Recording) -> RecordingPreview,
     onPlay: () -> Unit,
+    onTrim: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -309,7 +312,7 @@ private fun RecordingCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(top = 2.dp),
                     )
-                    ItemMenu(onPlay = onPlay, onShare = onShare, onDelete = onDelete)
+                    ItemMenu(onPlay = onPlay, onTrim = onTrim, onShare = onShare, onDelete = onDelete)
                 }
                 Text(
                     text = recording.dateAndTime(),
@@ -412,6 +415,7 @@ private fun MetaItem(
 @Composable
 private fun ItemMenu(
     onPlay: () -> Unit,
+    onTrim: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -426,6 +430,13 @@ private fun ItemMenu(
                 onClick = {
                     expanded = false
                     onPlay()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.trim_action)) },
+                onClick = {
+                    expanded = false
+                    onTrim()
                 },
             )
             DropdownMenuItem(

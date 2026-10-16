@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_both">Microfone e áudio do dispositivo</string>
+    <string name="audio_both_description">Grava sua voz e o som do dispositivo juntos.</string>
+    <string name="gallery_audio_both">Microfone e dispositivo</string>
+    <string name="home_choose_content">Gravar apenas um app</string>
+    <string name="home_choose_content_description">Antes de gravar, o Android pergunta se você quer gravar a tela inteira ou só um app.</string>
+</resources>

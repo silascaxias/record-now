@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trim_action">Trim</string>
+    <string name="trim_title">Trim recording</string>
+    <string name="trim_save">Save trim</string>
+    <string name="trim_saving">Saving…</string>
+    <string name="trim_saved">Trim saved: %1$s</string>
+    <string name="trim_failed">Couldn\'t trim the recording.</string>
+    <string name="trim_too_short">Choose a segment of at least 1 second.</string>
+</resources>

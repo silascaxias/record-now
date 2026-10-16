@@ -1,0 +1,161 @@
+<resources>
+    <string name="app_name">RecordNow</string>
+
+    <!-- Home -->
+    <string name="home_intro">Graba tu pantalla de forma simple y privada.\nTodo se guarda en el dispositivo.</string>
+    <string name="home_protected_notice_title">Contenido protegido</string>
+    <string name="home_protected_notice">Algunas apps, como los servicios de streaming, bloquean la grabación. En esos casos el video sale con la pantalla negra. Es una protección de la propia app y de Android.</string>
+    <string name="home_quality">Calidad</string>
+    <string name="home_quality_subtitle">Elige la resolución del video.</string>
+    <string name="home_audio">Audio</string>
+    <string name="home_audio_subtitle">Elige la fuente de audio de la grabación.</string>
+    <string name="home_extras">Ajustes adicionales</string>
+    <string name="home_clean_screen">Pantalla limpia</string>
+    <string name="home_clean_screen_description">No aparece nada sobre el video. Pausa y detén desde la notificación.</string>
+    <string name="home_extras_subtitle">Pantalla limpia y botón flotante.</string>
+    <string name="home_overlay">Mantener el círculo flotante al grabar</string>
+    <string name="home_overlay_description">El círculo sigue en pantalla durante la grabación, para pausar y detener. Aparece en el video.</string>
+    <string name="home_start">Iniciar grabación</string>
+    <string name="home_stop">Detener grabación actual</string>
+    <string name="home_gallery">Mis grabaciones</string>
+    <string name="home_settings">Ajustes</string>
+    <string name="quality_720p">720p</string>
+    <string name="quality_720p_note">HD</string>
+    <string name="quality_1080p">1080p</string>
+    <string name="quality_1080p_note">Full HD</string>
+    <string name="quality_native">Pantalla</string>
+    <string name="quality_native_note">Resolución nativa</string>
+    <string name="audio_none">Sin audio</string>
+    <string name="audio_none_description">Graba solo la imagen de la pantalla.</string>
+    <string name="audio_mic">Micrófono</string>
+    <string name="audio_mic_description">Graba el audio del micrófono.</string>
+    <string name="audio_device">Audio del dispositivo</string>
+    <string name="audio_device_description">Graba el sonido del dispositivo (juegos, videos, etc.).</string>
+    <string name="card_expanded">Expandido</string>
+    <string name="card_collapsed">Contraído</string>
+    <string name="card_expand_action">Expandir</string>
+    <string name="card_collapse_action">Contraer</string>
+    <string name="status_starting">Iniciando…</string>
+    <string name="status_saving">Guardando…</string>
+    <string name="status_recording">Grabando ahora</string>
+    <string name="status_paused">Grabación en pausa</string>
+    <string name="toast_already_recording">Ya hay una grabación en curso.</string>
+    <string name="toast_overlay_permission">Autoriza la superposición y toca iniciar de nuevo.</string>
+    <string name="toast_capture_denied">Captura no autorizada.</string>
+    <string name="toast_audio_needs_microphone">El modo de audio seleccionado necesita el micrófono.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_subtitle">Configura la app a tu manera.</string>
+    <string name="settings_folder_title">Carpeta de las grabaciones</string>
+    <string name="settings_folder_default">Carpeta predeterminada de la app</string>
+    <string name="settings_folder_choose">Elegir carpeta</string>
+    <string name="settings_folder_reset">Usar la carpeta predeterminada</string>
+    <string name="settings_folder_note">Las grabaciones ya hechas permanecen en la carpeta anterior. Funcionan carpetas del almacenamiento del dispositivo o de la tarjeta SD; las carpetas en la nube, como Google Drive, no.</string>
+    <string name="settings_folder_unsupported">Elige una carpeta del almacenamiento del dispositivo o de la tarjeta SD.</string>
+    <string name="settings_folder_not_writable">No se puede escribir en esa carpeta. Elige otra.</string>
+    <string name="settings_folder_internal">Almacenamiento interno</string>
+    <string name="settings_folder_card">Tarjeta SD</string>
+    <string name="settings_folder_path">%1$s › %2$s</string>
+    <string name="settings_section_recording">Grabación</string>
+    <string name="settings_remember">Recordar mis opciones</string>
+    <string name="settings_remember_description">Calidad, audio y pantalla limpia vuelven como los dejaste.</string>
+    <string name="settings_countdown">Cuenta regresiva</string>
+    <string name="settings_countdown_description">Espera unos segundos antes de empezar a grabar.</string>
+    <string name="countdown_off">Desactivada</string>
+    <plurals name="countdown_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="other">%d segundos</item>
+        <item quantity="many">%d de segundos</item>
+    </plurals>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_description">Elige cómo se ve la app.</string>
+    <string name="theme_system">Seguir el sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="settings_section_about">Acerca de</string>
+    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_privacy">Todo se guarda en el dispositivo. RecordNow no tiene cuenta y no envía datos a servidores.</string>
+
+    <!-- Gallery -->
+    <string name="gallery_title">Mis grabaciones</string>
+    <string name="gallery_subtitle">Administra tus videos grabados en el dispositivo.</string>
+    <string name="gallery_empty">No hay grabaciones guardadas.</string>
+    <string name="gallery_no_results">No se encontraron grabaciones.</string>
+    <string name="gallery_back">Volver</string>
+    <string name="gallery_search">Buscar</string>
+    <string name="gallery_search_hint">Buscar grabaciones</string>
+    <string name="gallery_search_close">Cerrar búsqueda</string>
+    <string name="gallery_search_clear">Borrar búsqueda</string>
+    <string name="gallery_more">Más opciones</string>
+    <string name="gallery_play">Reproducir</string>
+    <string name="gallery_share">Compartir</string>
+    <string name="gallery_delete">Eliminar</string>
+    <string name="gallery_cancel">Cancelar</string>
+    <string name="gallery_delete_title">¿Eliminar grabación?</string>
+    <string name="gallery_share_chooser">Compartir grabación</string>
+    <string name="gallery_item_date">%1$s • %2$s</string>
+    <string name="gallery_quality_native">Pantalla (nativa)</string>
+    <string name="gallery_audio_mic">Con audio</string>
+    <string name="gallery_storage_used">Usando %1$s en el dispositivo</string>
+    <string name="gallery_storage_free">%1$s libres de %2$s</string>
+    <string name="sort_newest">Más recientes</string>
+    <string name="sort_oldest">Más antiguas</string>
+    <string name="sort_largest">Mayor tamaño</string>
+    <string name="sort_smallest">Menor tamaño</string>
+    <plurals name="gallery_count">
+        <item quantity="one">%d grabación</item>
+        <item quantity="other">%d grabaciones</item>
+        <item quantity="many">%d de grabaciones</item>
+    </plurals>
+    <string name="gallery_folder_unavailable">Carpeta no disponible</string>
+    <string name="gallery_folder_unavailable_description">No se pudo leer la carpeta elegida. Puede que se haya eliminado o que se haya retirado el acceso. Elige otra en los ajustes.</string>
+    <string name="gallery_open_settings">Abrir ajustes</string>
+    <string name="toast_no_player">No hay ningún reproductor disponible.</string>
+    <string name="toast_delete_failed">No se pudo eliminar.</string>
+
+    <!-- Notification -->
+    <string name="notification_channel_name">Grabación de pantalla</string>
+    <string name="notification_channel_description">Controles de la grabación en curso</string>
+    <string name="notification_title_recording">Grabando la pantalla</string>
+    <string name="notification_title_paused">Grabación en pausa</string>
+    <string name="notification_text">El archivo se queda solo en este dispositivo</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_resume">Reanudar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="notification_title_countdown">Comenzando en %1$d…</string>
+    <string name="notification_text_countdown">Toca Cancelar para desistir.</string>
+    <string name="action_stop">Detener</string>
+    <string name="action_close">Cerrar</string>
+
+    <!-- Floating bubble -->
+    <string name="bubble_channel_name">Círculo flotante</string>
+    <string name="bubble_channel_description">Mantiene el círculo de grabación en pantalla</string>
+    <string name="bubble_notification_title">RecordNow está activo</string>
+    <string name="bubble_notification_text">Toca el círculo para grabar.</string>
+    <string name="toast_bubble_needs_overlay">Autoriza la superposición para usar el círculo flotante.</string>
+
+    <string name="overlay_controls_description">Controles de la grabación</string>
+    <string name="overlay_record_description">Iniciar grabación</string>
+    <string name="overlay_settings_description">Abrir ajustes</string>
+    <string name="overlay_pause_description">Pausar grabación</string>
+    <string name="overlay_resume_description">Reanudar grabación</string>
+    <string name="overlay_stop_description">Detener grabación</string>
+
+    <!-- Service errors and results -->
+    <string name="error_missing_consent">Falta la autorización de captura.</string>
+    <string name="error_projection_denied">El sistema rechazó la proyección.</string>
+    <string name="error_audio_permission">Permiso de audio no concedido</string>
+    <string name="error_device_audio_unsupported">El audio interno requiere Android 10+</string>
+    <string name="error_audio_unavailable">No se pudo inicializar la captura de audio</string>
+    <string name="error_unknown">error desconocido</string>
+
+    <string name="toast_start_failed">Error al iniciar: %1$s</string>
+    <string name="toast_recording_failed">La grabación falló.</string>
+    <string name="toast_recording_failed_reason">La grabación falló: %1$s</string>
+    <string name="toast_recording_saved">Grabación guardada: %1$s</string>
+    <string name="toast_saved_in_default_folder">No se pudo guardar en la carpeta elegida. La grabación quedó en la carpeta predeterminada: %1$s</string>
+    <string name="toast_not_saved">No se pudo guardar la grabación.</string>
+    <string name="notification_title_saving">Guardando la grabación…</string>
+    <string name="notification_text_saving">Copiando a la carpeta elegida.</string>
+</resources>

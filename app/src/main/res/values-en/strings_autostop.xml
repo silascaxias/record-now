@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_auto_stop">Stop automatically after</string>
+    <string name="settings_auto_stop_description">Ends and saves the recording when this time has passed.</string>
+    <string name="auto_stop_off">Off</string>
+    <plurals name="auto_stop_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="settings_stop_on_low_storage">Stop when storage is low</string>
+    <string name="settings_stop_on_low_storage_description">Ends and saves the recording before storage runs out.</string>
+    <string name="auto_stop_time_limit_reached">Recording ended: the time limit was reached.</string>
+    <string name="auto_stop_low_storage">Recording ended: low free space.</string>
+</resources>

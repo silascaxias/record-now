@@ -1,0 +1,7 @@
+<resources>
+    <string name="audio_both">Microphone and device audio</string>
+    <string name="audio_both_description">Records your voice and the device sound together.</string>
+    <string name="gallery_audio_both">Microphone and device</string>
+    <string name="home_choose_content">Record a single app</string>
+    <string name="home_choose_content_description">Before recording, Android asks whether you want to record the entire screen or just one app.</string>
+</resources>

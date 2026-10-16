@@ -68,6 +68,32 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun `changing the auto stop time is stored and shown`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.onAutoStopChange(30)
+
+                assertEquals(30, awaitItem().autoStopMinutes)
+            }
+        }
+
+    @Test
+    fun `turning off stopping on low storage is stored and shown`() =
+        runTest(mainRule.dispatcher) {
+            val viewModel = viewModel()
+            viewModel.uiState.test {
+                awaitItem()
+
+                viewModel.onStopOnLowStorageChange(false)
+
+                assertEquals(false, awaitItem().stopOnLowStorage)
+            }
+        }
+
+    @Test
     fun `a chosen folder is stored and shown`() =
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()

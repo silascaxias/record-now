@@ -102,7 +102,13 @@ class RecordingStarter(
     private fun captureConsentIntent(): Intent {
         val manager = activity.getSystemService(MediaProjectionManager::class.java)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            val config =
+                if (currentOptions().chooseContent) {
+                    MediaProjectionConfig.createConfigForUserChoice()
+                } else {
+                    MediaProjectionConfig.createConfigForDefaultDisplay()
+                }
+            manager.createScreenCaptureIntent(config)
         } else {
             manager.createScreenCaptureIntent()
         }

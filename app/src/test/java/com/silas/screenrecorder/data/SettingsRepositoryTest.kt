@@ -36,6 +36,9 @@ class SettingsRepositoryTest {
             assertEquals(ThemeMode.System, settings.themeMode)
             assertEquals(0, settings.countdownSeconds)
             assertNull(settings.recordingsFolder)
+            assertEquals(0, settings.autoStopMinutes)
+            assertEquals(true, settings.stopOnLowStorage)
+            assertEquals(false, settings.chooseContent)
         }
 
     @Test
@@ -52,6 +55,9 @@ class SettingsRepositoryTest {
                     themeMode = ThemeMode.Dark,
                     countdownSeconds = 5,
                     recordingsFolder = "content://tree/primary%3AMovies%2FRecordNow",
+                    autoStopMinutes = 30,
+                    stopOnLowStorage = false,
+                    chooseContent = true,
                 )
 
             repository.update { wanted }
@@ -113,5 +119,19 @@ class SettingsRepositoryTest {
 
             repository.update { it.copy(countdownSeconds = 7) }
             assertEquals(0, repository.settings.first().countdownSeconds)
+        }
+
+    @Test
+    fun `only the offered auto stop lengths are accepted`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val repository = SettingsRepository(newStore())
+
+            for (minutes in AppSettings.AUTO_STOP_OPTIONS) {
+                repository.update { it.copy(autoStopMinutes = minutes) }
+                assertEquals(minutes, repository.settings.first().autoStopMinutes)
+            }
+
+            repository.update { it.copy(autoStopMinutes = 7) }
+            assertEquals(0, repository.settings.first().autoStopMinutes)
         }
 }

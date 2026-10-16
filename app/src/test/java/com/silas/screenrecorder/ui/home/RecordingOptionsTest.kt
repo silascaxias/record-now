@@ -57,6 +57,13 @@ class RecordingOptionsTest {
     }
 
     @Test
+    fun `the choice of content follows the state and the remembered settings`() {
+        assertTrue(HomeUiState(chooseContent = true).toRecordingOptions().chooseContent)
+        assertTrue(AppSettings(rememberChoices = true, chooseContent = true).toRecordingOptions().chooseContent)
+        assertFalse(AppSettings(rememberChoices = false, chooseContent = true).toRecordingOptions().chooseContent)
+    }
+
+    @Test
     fun `the overlay is hidden while the screen is clean`() {
         assertFalse(AppSettings(showOverlay = true, cleanScreen = true).toRecordingOptions().overlayVisible)
     }

@@ -9,6 +9,7 @@ data class RecordingOptions(
     val quality: VideoQuality,
     val audioMode: AudioMode,
     val overlayVisible: Boolean,
+    val chooseContent: Boolean = false,
 )
 
 fun HomeUiState.toRecordingOptions() =
@@ -16,6 +17,7 @@ fun HomeUiState.toRecordingOptions() =
         quality = quality,
         audioMode = audioMode,
         overlayVisible = overlayVisible,
+        chooseContent = chooseContent,
     )
 
 /** Choices the user asked not to remember fall back to the defaults, as the Home screen does. */
@@ -25,5 +27,6 @@ fun AppSettings.toRecordingOptions(): RecordingOptions {
         quality = effective.quality,
         audioMode = effective.audioMode,
         overlayVisible = effective.showOverlay && !effective.cleanScreen,
+        chooseContent = effective.chooseContent,
     )
 }

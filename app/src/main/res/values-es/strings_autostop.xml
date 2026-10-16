@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_auto_stop">Detener automáticamente después de</string>
+    <string name="settings_auto_stop_description">Finaliza y guarda la grabación cuando pase este tiempo.</string>
+    <string name="auto_stop_off">Desactivado</string>
+    <plurals name="auto_stop_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="other">%d minutos</item>
+        <item quantity="many">%d de minutos</item>
+    </plurals>
+    <string name="settings_stop_on_low_storage">Detener cuando falte espacio</string>
+    <string name="settings_stop_on_low_storage_description">Finaliza y guarda la grabación antes de que se acabe el almacenamiento.</string>
+    <string name="auto_stop_time_limit_reached">Grabación finalizada: se alcanzó el tiempo límite.</string>
+    <string name="auto_stop_low_storage">Grabación finalizada: poco espacio libre.</string>
+</resources>

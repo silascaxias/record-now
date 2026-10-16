@@ -40,6 +40,8 @@ fun SettingsScreen(
     appVersion: String,
     onRememberChoicesChange: (Boolean) -> Unit,
     onCountdownChange: (Int) -> Unit,
+    onAutoStopChange: (Int) -> Unit,
+    onStopOnLowStorageChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onChooseFolder: () -> Unit,
     onResetFolder: () -> Unit,
@@ -58,7 +60,13 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 FolderSection(settings.recordingsFolder, onChooseFolder, onResetFolder)
-                RecordingSection(settings, onRememberChoicesChange, onCountdownChange)
+                RecordingSection(
+                    settings = settings,
+                    onRememberChoicesChange = onRememberChoicesChange,
+                    onCountdownChange = onCountdownChange,
+                    onAutoStopChange = onAutoStopChange,
+                    onStopOnLowStorageChange = onStopOnLowStorageChange,
+                )
                 AppearanceSection(settings.themeMode, onThemeModeChange)
                 AboutSection(appVersion)
             }
@@ -138,6 +146,8 @@ private fun RecordingSection(
     settings: AppSettings,
     onRememberChoicesChange: (Boolean) -> Unit,
     onCountdownChange: (Int) -> Unit,
+    onAutoStopChange: (Int) -> Unit,
+    onStopOnLowStorageChange: (Boolean) -> Unit,
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -167,6 +177,31 @@ private fun RecordingSection(
                     )
                 }
             }
+            SectionHeader(
+                iconRes = R.drawable.ic_timer,
+                title = stringResource(R.string.settings_auto_stop),
+                subtitle = stringResource(R.string.settings_auto_stop_description),
+            )
+            Column(modifier = Modifier.selectableGroup()) {
+                for (minutes in AppSettings.AUTO_STOP_OPTIONS) {
+                    RadioRow(
+                        title =
+                            if (minutes == 0) {
+                                stringResource(R.string.auto_stop_off)
+                            } else {
+                                pluralStringResource(R.plurals.auto_stop_minutes, minutes, minutes)
+                            },
+                        selected = settings.autoStopMinutes == minutes,
+                        onClick = { onAutoStopChange(minutes) },
+                    )
+                }
+            }
+            SwitchRow(
+                title = stringResource(R.string.settings_stop_on_low_storage),
+                description = stringResource(R.string.settings_stop_on_low_storage_description),
+                checked = settings.stopOnLowStorage,
+                onCheckedChange = onStopOnLowStorageChange,
+            )
         }
     }
 }

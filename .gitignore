@@ -9,4 +9,6 @@ evidence/
 *.jks
 *.keystore
 *.p12
+keystore.properties
+release/
 

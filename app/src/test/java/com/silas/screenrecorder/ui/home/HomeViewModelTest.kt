@@ -217,7 +217,7 @@ class HomeViewModelTest {
                 val state = awaitItem()
 
                 assertEquals(VideoQuality.P720, state.quality)
-                assertEquals(AudioMode.NONE, state.audioMode)
+                assertEquals(HomeUiState().audioMode, state.audioMode)
             }
         }
 

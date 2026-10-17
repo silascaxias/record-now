@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
 import com.silas.screenrecorder.data.AppSettings
 import com.silas.screenrecorder.data.SettingsRepository
+import com.silas.screenrecorder.ui.theme.SettingsTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -17,6 +19,11 @@ class RecordingLauncherActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        setContent {
+            SettingsTheme {
+                if (starter.headphonesDialogVisible) HeadphonesRequiredDialog(starter::dismissHeadphonesDialog)
+            }
+        }
         lifecycleScope.launch {
             options = SettingsRepository.create(applicationContext).settings.first().toRecordingOptions()
             if (savedInstanceState == null) starter.start()

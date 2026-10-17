@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import java.text.NumberFormat
 
 /**
  * The big number shown in the middle of the screen before recording starts. It is removed
@@ -51,7 +52,7 @@ internal class CountdownOverlay(context: Context) {
     fun show() = manager.addView(view, params)
 
     fun setNumber(number: Int) {
-        view.text = number.toString()
+        view.text = NumberFormat.getIntegerInstance().format(number)
     }
 
     fun hide() {

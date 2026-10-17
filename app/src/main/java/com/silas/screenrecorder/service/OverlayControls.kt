@@ -90,8 +90,12 @@ internal class OverlayControls(
         setExpanded(false)
         applyState()
         handle.setOnClickListener { toggleExpanded() }
-        handle.setOnTouchListener(::dragHandle)
+        listenToDrags()
     }
+
+    /** The handle is dragged and tapped; the tap goes through performClick in [dragHandle]. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun listenToDrags() = handle.setOnTouchListener(::dragHandle)
 
     fun show() {
         if (attached) return

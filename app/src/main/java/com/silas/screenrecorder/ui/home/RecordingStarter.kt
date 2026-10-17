@@ -13,6 +13,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.silas.screenrecorder.R
@@ -34,6 +37,10 @@ class RecordingStarter(
     private val currentOptions: () -> RecordingOptions,
     private val onNotStarted: () -> Unit = {},
 ) {
+    /** Set while the dialog that asks for headphones is to be shown; [dismissHeadphonesDialog] ends it. */
+    var headphonesDialogVisible by mutableStateOf(false)
+        private set
+
     private val audioPermission =
         activity.registerForActivityResult(
             ActivityResultContracts.RequestPermission(),
@@ -64,8 +71,7 @@ class RecordingStarter(
             return
         }
         if (options.audioMode == AudioMode.MIC && !OutputRoute.mediaAvoidsSpeaker(activity)) {
-            toast(R.string.toast_microphone_needs_headphones, Toast.LENGTH_LONG)
-            onNotStarted()
+            headphonesDialogVisible = true
             return
         }
         if (options.overlayVisible && !Settings.canDrawOverlays(activity)) {
@@ -77,6 +83,11 @@ class RecordingStarter(
             return
         }
         screenCapture.launch(captureConsentIntent())
+    }
+
+    fun dismissHeadphonesDialog() {
+        headphonesDialogVisible = false
+        onNotStarted()
     }
 
     fun stop() {

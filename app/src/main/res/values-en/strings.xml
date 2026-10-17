@@ -55,9 +55,6 @@
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Set up the app your way.</string>
-    <string name="settings_section_recording">Recording</string>
-    <string name="settings_remember">Remember my choices</string>
-    <string name="settings_remember_description">Quality, audio and clean screen come back as you left them.</string>
     <string name="settings_countdown">Countdown</string>
     <string name="settings_countdown_description">Waits a few seconds before recording starts.</string>
     <string name="countdown_off">Off</string>

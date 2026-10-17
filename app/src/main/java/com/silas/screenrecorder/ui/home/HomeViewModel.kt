@@ -42,14 +42,7 @@ class HomeViewModel(
     deviceAudioSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
     private val settings: SettingsRepository,
 ) : ViewModel() {
-    private val audioModes =
-        buildList {
-            add(AudioMode.NONE)
-            add(AudioMode.MIC)
-            if (deviceAudioSupported) {
-                add(AudioMode.DEVICE)
-            }
-        }
+    private val audioModes = availableAudioModes(deviceAudioSupported)
     private val options = MutableStateFlow(HomeUiState(audioModes = audioModes))
 
     /** Set once the user changes something, so a late read of the saved choices cannot undo it. */
@@ -89,7 +82,7 @@ class HomeViewModel(
 
     private suspend fun restoreSavedChoices() {
         val saved = settings.settings.first()
-        if (!saved.rememberChoices || touched) return
+        if (touched) return
         options.update {
             it.copy(
                 quality = saved.quality,
@@ -101,21 +94,16 @@ class HomeViewModel(
         }
     }
 
-    /** Saved only while "remember my choices" is on, checked at the moment of writing. */
     private fun saveChoices(choices: HomeUiState) {
         viewModelScope.launch {
             settings.update { current ->
-                if (!current.rememberChoices) {
-                    current
-                } else {
-                    current.copy(
-                        quality = choices.quality,
-                        audioMode = choices.audioMode,
-                        cleanScreen = choices.cleanScreen,
-                        showOverlay = choices.showOverlay,
-                        chooseContent = choices.chooseContent,
-                    )
-                }
+                current.copy(
+                    quality = choices.quality,
+                    audioMode = choices.audioMode,
+                    cleanScreen = choices.cleanScreen,
+                    showOverlay = choices.showOverlay,
+                    chooseContent = choices.chooseContent,
+                )
             }
         }
     }
@@ -124,3 +112,11 @@ class HomeViewModel(
         const val STOP_TIMEOUT_MS = 5_000L
     }
 }
+
+/** The audio the device can record: the device audio needs Android 10. */
+fun availableAudioModes(deviceAudioSupported: Boolean): List<AudioMode> =
+    buildList {
+        add(AudioMode.NONE)
+        add(AudioMode.MIC)
+        if (deviceAudioSupported) add(AudioMode.DEVICE)
+    }

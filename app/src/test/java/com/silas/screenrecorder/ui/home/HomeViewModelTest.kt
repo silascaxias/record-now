@@ -179,7 +179,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `saved choices are restored when remembering is on`() =
+    fun `saved choices are restored`() =
         runTest(mainRule.dispatcher) {
             val settings = newSettings()
             settings.update {
@@ -202,26 +202,6 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `saved choices are ignored when remembering is off`() =
-        runTest(mainRule.dispatcher) {
-            val settings = newSettings()
-            settings.update {
-                it.copy(
-                    rememberChoices = false,
-                    quality = VideoQuality.NATIVE,
-                    audioMode = AudioMode.MIC,
-                )
-            }
-
-            viewModel(settings = settings).uiState.test {
-                val state = awaitItem()
-
-                assertEquals(VideoQuality.P720, state.quality)
-                assertEquals(HomeUiState().audioMode, state.audioMode)
-            }
-        }
-
-    @Test
     fun `a saved audio mode the device cannot record falls back to no audio`() =
         runTest(mainRule.dispatcher) {
             val settings = newSettings()
@@ -233,7 +213,7 @@ class HomeViewModelTest {
         }
 
     @Test
-    fun `changes are saved when remembering is on`() =
+    fun `changes are saved`() =
         runTest(mainRule.dispatcher) {
             val settings = newSettings()
             val viewModel = viewModel(settings = settings)
@@ -251,21 +231,5 @@ class HomeViewModelTest {
             assertEquals(AudioMode.MIC, saved.audioMode)
             assertEquals(true, saved.showOverlay)
             assertEquals(false, saved.cleanScreen)
-        }
-
-    @Test
-    fun `changes are not saved when remembering is off`() =
-        runTest(mainRule.dispatcher) {
-            val settings = newSettings()
-            settings.update { it.copy(rememberChoices = false) }
-            val viewModel = viewModel(settings = settings)
-            viewModel.uiState.test {
-                awaitItem()
-
-                viewModel.onQualityChange(VideoQuality.NATIVE)
-                cancelAndIgnoreRemainingEvents()
-            }
-
-            assertEquals(VideoQuality.P720, settings.settings.first().quality)
         }
 }

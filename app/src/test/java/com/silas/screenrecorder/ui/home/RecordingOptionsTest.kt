@@ -26,10 +26,9 @@ class RecordingOptionsTest {
     }
 
     @Test
-    fun `remembered settings are used as they are`() {
+    fun `saved settings are used as they are`() {
         val settings =
             AppSettings(
-                rememberChoices = true,
                 quality = VideoQuality.P1080,
                 audioMode = AudioMode.MIC,
                 showOverlay = true,
@@ -43,24 +42,10 @@ class RecordingOptionsTest {
     }
 
     @Test
-    fun `settings that are not remembered give the defaults`() {
-        val settings =
-            AppSettings(
-                rememberChoices = false,
-                quality = VideoQuality.P1080,
-                audioMode = AudioMode.MIC,
-                showOverlay = true,
-                cleanScreen = false,
-            )
-
-        assertEquals(AppSettings().toRecordingOptions(), settings.toRecordingOptions())
-    }
-
-    @Test
-    fun `the choice of content follows the state and the remembered settings`() {
+    fun `the choice of content follows the state and the saved settings`() {
         assertTrue(HomeUiState(chooseContent = true).toRecordingOptions().chooseContent)
-        assertTrue(AppSettings(rememberChoices = true, chooseContent = true).toRecordingOptions().chooseContent)
-        assertFalse(AppSettings(rememberChoices = false, chooseContent = true).toRecordingOptions().chooseContent)
+        assertTrue(AppSettings(chooseContent = true).toRecordingOptions().chooseContent)
+        assertFalse(AppSettings(chooseContent = false).toRecordingOptions().chooseContent)
     }
 
     @Test

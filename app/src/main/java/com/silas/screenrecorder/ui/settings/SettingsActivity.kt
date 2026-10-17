@@ -26,7 +26,6 @@ class SettingsActivity : ComponentActivity() {
                 SettingsScreen(
                     settings = settings,
                     appVersion = version,
-                    onRememberChoicesChange = viewModel::onRememberChoicesChange,
                     onCountdownChange = viewModel::onCountdownChange,
                     onAutoStopChange = viewModel::onAutoStopChange,
                     onStopOnLowStorageChange = viewModel::onStopOnLowStorageChange,

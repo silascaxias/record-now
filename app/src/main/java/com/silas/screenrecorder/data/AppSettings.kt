@@ -19,8 +19,6 @@ enum class ThemeMode {
 
 /** Everything the user can configure; the defaults are what a fresh install uses. */
 data class AppSettings(
-    /** When on, the quality, audio and screen options below are restored on the next launch. */
-    val rememberChoices: Boolean = true,
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.NONE,
     val cleanScreen: Boolean = true,

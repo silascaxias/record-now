@@ -38,7 +38,6 @@ import com.silas.screenrecorder.ui.components.SwitchRow
 fun SettingsScreen(
     settings: AppSettings,
     appVersion: String,
-    onRememberChoicesChange: (Boolean) -> Unit,
     onCountdownChange: (Int) -> Unit,
     onAutoStopChange: (Int) -> Unit,
     onStopOnLowStorageChange: (Boolean) -> Unit,
@@ -64,11 +63,11 @@ fun SettingsScreen(
                     publicAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
                     onChange = onStorageLocationChange,
                 )
-                RecordingSection(
-                    settings = settings,
-                    onRememberChoicesChange = onRememberChoicesChange,
-                    onCountdownChange = onCountdownChange,
-                    onAutoStopChange = onAutoStopChange,
+                CountdownSection(settings.countdownSeconds, onCountdownChange)
+                AutoStopSection(
+                    minutes = settings.autoStopMinutes,
+                    stopOnLowStorage = settings.stopOnLowStorage,
+                    onMinutesChange = onAutoStopChange,
                     onStopOnLowStorageChange = onStopOnLowStorageChange,
                 )
                 AppearanceSection(settings.themeMode, onThemeModeChange)
@@ -106,22 +105,13 @@ private fun SettingsTopBar(onBack: () -> Unit) {
 }
 
 @Composable
-internal fun RecordingSection(
-    settings: AppSettings,
-    onRememberChoicesChange: (Boolean) -> Unit,
-    onCountdownChange: (Int) -> Unit,
-    onAutoStopChange: (Int) -> Unit,
-    onStopOnLowStorageChange: (Boolean) -> Unit,
+internal fun CountdownSection(
+    selected: Int,
+    onChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    AppCard(modifier = Modifier.fillMaxWidth()) {
+    AppCard(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionHeader(R.drawable.ic_videocam, stringResource(R.string.settings_section_recording))
-            SwitchRow(
-                title = stringResource(R.string.settings_remember),
-                description = stringResource(R.string.settings_remember_description),
-                checked = settings.rememberChoices,
-                onCheckedChange = onRememberChoicesChange,
-            )
             SectionHeader(
                 iconRes = R.drawable.ic_timer,
                 title = stringResource(R.string.settings_countdown),
@@ -136,34 +126,48 @@ internal fun RecordingSection(
                             } else {
                                 pluralStringResource(R.plurals.countdown_seconds, seconds, seconds)
                             },
-                        selected = settings.countdownSeconds == seconds,
-                        onClick = { onCountdownChange(seconds) },
+                        selected = selected == seconds,
+                        onClick = { onChange(seconds) },
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun AutoStopSection(
+    minutes: Int,
+    stopOnLowStorage: Boolean,
+    onMinutesChange: (Int) -> Unit,
+    onStopOnLowStorageChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AppCard(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionHeader(
                 iconRes = R.drawable.ic_timer,
                 title = stringResource(R.string.settings_auto_stop),
                 subtitle = stringResource(R.string.settings_auto_stop_description),
             )
             Column(modifier = Modifier.selectableGroup()) {
-                for (minutes in AppSettings.AUTO_STOP_OPTIONS) {
+                for (option in AppSettings.AUTO_STOP_OPTIONS) {
                     RadioRow(
                         title =
-                            if (minutes == 0) {
+                            if (option == 0) {
                                 stringResource(R.string.auto_stop_off)
                             } else {
-                                pluralStringResource(R.plurals.auto_stop_minutes, minutes, minutes)
+                                pluralStringResource(R.plurals.auto_stop_minutes, option, option)
                             },
-                        selected = settings.autoStopMinutes == minutes,
-                        onClick = { onAutoStopChange(minutes) },
+                        selected = minutes == option,
+                        onClick = { onMinutesChange(option) },
                     )
                 }
             }
             SwitchRow(
                 title = stringResource(R.string.settings_stop_on_low_storage),
                 description = stringResource(R.string.settings_stop_on_low_storage_description),
-                checked = settings.stopOnLowStorage,
+                checked = stopOnLowStorage,
                 onCheckedChange = onStopOnLowStorageChange,
             )
         }

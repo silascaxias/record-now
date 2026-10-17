@@ -32,7 +32,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     private fun Preferences.toSettings(): AppSettings {
         val defaults = AppSettings()
         return AppSettings(
-            rememberChoices = this[REMEMBER_CHOICES] ?: defaults.rememberChoices,
             quality = this[QUALITY].toEnum() ?: defaults.quality,
             audioMode = this[AUDIO_MODE].toEnum() ?: defaults.audioMode,
             cleanScreen = this[CLEAN_SCREEN] ?: defaults.cleanScreen,
@@ -52,7 +51,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
     }
 
     private fun MutablePreferences.write(settings: AppSettings) {
-        this[REMEMBER_CHOICES] = settings.rememberChoices
         this[QUALITY] = settings.quality.name
         this[AUDIO_MODE] = settings.audioMode.name
         this[CLEAN_SCREEN] = settings.cleanScreen
@@ -65,13 +63,15 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         this[ONBOARDING_SEEN] = settings.onboardingSeen
         this[STORAGE_LOCATION] = settings.storageLocation.name
         remove(LEGACY_RECORDINGS_FOLDER)
+        remove(LEGACY_REMEMBER_CHOICES)
     }
 
     private inline fun <reified E : Enum<E>> String?.toEnum(): E? =
         this?.let { name -> enumValues<E>().firstOrNull { it.name == name } }
 
     companion object {
-        private val REMEMBER_CHOICES = booleanPreferencesKey("remember_choices")
+        /** The switch that turned off keeping the choices of the Home screen; they are always kept now. */
+        private val LEGACY_REMEMBER_CHOICES = booleanPreferencesKey("remember_choices")
         private val QUALITY = stringPreferencesKey("quality")
         private val AUDIO_MODE = stringPreferencesKey("audio_mode")
         private val CLEAN_SCREEN = booleanPreferencesKey("clean_screen")

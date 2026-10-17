@@ -55,9 +55,6 @@
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
     <string name="settings_subtitle">Ajuste o app do seu jeito.</string>
-    <string name="settings_section_recording">Gravação</string>
-    <string name="settings_remember">Lembrar minhas escolhas</string>
-    <string name="settings_remember_description">Qualidade, áudio e tela limpa voltam como você deixou.</string>
     <string name="settings_countdown">Contagem regressiva</string>
     <string name="settings_countdown_description">Espera alguns segundos antes de começar a gravar.</string>
     <string name="countdown_off">Desligada</string>

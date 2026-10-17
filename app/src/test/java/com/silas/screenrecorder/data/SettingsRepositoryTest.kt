@@ -27,7 +27,6 @@ class SettingsRepositoryTest {
             val settings = SettingsRepository(newStore()).settings.first()
 
             assertEquals(AppSettings(), settings)
-            assertEquals(true, settings.rememberChoices)
             assertEquals(VideoQuality.P720, settings.quality)
             assertEquals(AudioMode.NONE, settings.audioMode)
             assertEquals(true, settings.cleanScreen)
@@ -47,7 +46,6 @@ class SettingsRepositoryTest {
             val repository = SettingsRepository(newStore())
             val wanted =
                 AppSettings(
-                    rememberChoices = false,
                     quality = VideoQuality.NATIVE,
                     audioMode = AudioMode.DEVICE,
                     cleanScreen = false,

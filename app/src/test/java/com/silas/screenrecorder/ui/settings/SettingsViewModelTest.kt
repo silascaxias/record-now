@@ -30,19 +30,6 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `turning off remembered choices is stored and shown`() =
-        runTest(mainRule.dispatcher) {
-            val viewModel = viewModel()
-            viewModel.uiState.test {
-                awaitItem()
-
-                viewModel.onRememberChoicesChange(false)
-
-                assertEquals(false, awaitItem().rememberChoices)
-            }
-        }
-
-    @Test
     fun `changing the theme is stored and shown`() =
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()

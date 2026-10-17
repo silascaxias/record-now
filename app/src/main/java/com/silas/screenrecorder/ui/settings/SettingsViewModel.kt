@@ -20,8 +20,6 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
         repository.settings
             .stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
-    fun onRememberChoicesChange(enabled: Boolean) = change { it.copy(rememberChoices = enabled) }
-
     fun onThemeModeChange(mode: ThemeMode) = change { it.copy(themeMode = mode) }
 
     fun onCountdownChange(seconds: Int) = change { it.copy(countdownSeconds = seconds) }

@@ -20,13 +20,11 @@ fun HomeUiState.toRecordingOptions() =
         chooseContent = chooseContent,
     )
 
-/** Choices the user asked not to remember fall back to the defaults, as the Home screen does. */
-fun AppSettings.toRecordingOptions(): RecordingOptions {
-    val effective = if (rememberChoices) this else AppSettings()
-    return RecordingOptions(
-        quality = effective.quality,
-        audioMode = effective.audioMode,
-        overlayVisible = effective.showOverlay && !effective.cleanScreen,
-        chooseContent = effective.chooseContent,
+/** The saved choices, which are what the Home screen shows. */
+fun AppSettings.toRecordingOptions() =
+    RecordingOptions(
+        quality = quality,
+        audioMode = audioMode,
+        overlayVisible = showOverlay && !cleanScreen,
+        chooseContent = chooseContent,
     )
-}

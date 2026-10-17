@@ -379,6 +379,9 @@ private fun RecordingCard(
 ) {
     val context = LocalContext.current
     val metadata = recording.metadata
+    // The picked card is light in both themes, so its secondary text has to be dark there.
+    val detailColor =
+        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     AppCard(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 20.dp,
@@ -410,23 +413,24 @@ private fun RecordingCard(
                 Text(
                     text = recording.dateAndTime(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = detailColor,
                 )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     if (metadata != null) {
-                        MetaItem(R.drawable.ic_monitor, stringResource(metadata.quality.galleryLabelRes()))
+                        MetaItem(R.drawable.ic_monitor, stringResource(metadata.quality.galleryLabelRes()), detailColor)
                         MetaItem(
                             metadata.audioMode.galleryIconRes(),
                             stringResource(metadata.audioMode.galleryLabelRes()),
+                            detailColor,
                         )
                     }
                     Text(
                         text = Formatter.formatShortFileSize(context, recording.sizeBytes),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = detailColor,
                     )
                 }
             }
@@ -508,19 +512,20 @@ private fun Thumbnail(
 private fun MetaItem(
     iconRes: Int,
     label: String,
+    color: Color,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = color,
             modifier = Modifier.size(16.dp),
         )
         Spacer(Modifier.width(4.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = color,
         )
     }
 }

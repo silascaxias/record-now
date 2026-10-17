@@ -3,6 +3,7 @@ package com.silas.screenrecorder.ui.home
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -309,23 +310,11 @@ private fun QualityOption(
         contentColor = if (selected) colors.onSecondaryContainer else colors.onSurface,
         border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (selected) {
-                Surface(shape = CircleShape, color = colors.onSecondaryContainer, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        imageVector = Icons.Filled.Check,
-                        contentDescription = null,
-                        tint = colors.secondaryContainer,
-                        modifier = Modifier.padding(4.dp),
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-            }
-            Column(horizontalAlignment = if (selected) Alignment.Start else Alignment.CenterHorizontally) {
+        Box {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Text(
                     text = stringResource(quality.titleRes()),
                     style = MaterialTheme.typography.titleMedium,
@@ -338,6 +327,21 @@ private fun QualityOption(
                     color = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+            }
+            if (selected) {
+                // A badge in the corner, so the mark takes no width from the text beside it.
+                Surface(
+                    shape = CircleShape,
+                    color = colors.onSecondaryContainer,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = colors.secondaryContainer,
+                        modifier = Modifier.padding(2.dp),
+                    )
+                }
             }
         }
     }

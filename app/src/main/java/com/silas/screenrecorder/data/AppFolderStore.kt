@@ -15,6 +15,8 @@ class AppFolderStore(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     override val isDefault: Boolean = true,
 ) : RecordingStore {
+    override fun owns(recording: Recording): Boolean = !recording.isDocument()
+
     override suspend fun list(): List<Recording> =
         withContext(io) {
             directory.listFiles { file -> file.isFile && RecordingPaths.isRecordingName(file.name) }

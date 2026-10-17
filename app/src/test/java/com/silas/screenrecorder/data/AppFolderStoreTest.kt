@@ -172,6 +172,15 @@ class AppFolderStoreTest {
         }
 
     @Test
+    fun `it keeps recordings that are files and not those of the public folder`() {
+        val file = Recording(id = File(directory, "a.mp4").path, name = "a.mp4", lastModified = 0, sizeBytes = 1)
+        val public = file.copy(id = "content://media/external/video/media/1")
+
+        assertTrue(store.owns(file))
+        assertFalse(store.owns(public))
+    }
+
+    @Test
     fun `this store is the default folder`() {
         assertTrue(store.isDefault)
     }

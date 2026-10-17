@@ -19,22 +19,35 @@ sealed interface PublishOutcome {
 }
 
 /**
- * Lists, deletes and stores recordings in whichever folder is current. If the current folder
- * cannot take a finished recording it goes to [fallbackStore] so the video is never lost.
+ * Lists the recordings of every place that holds some, deletes each one in the place it is kept, and stores new
+ * ones in the current place. If the current place cannot take a finished recording it goes to [fallbackStore],
+ * so the video is never lost.
  */
 class RecordingsRepository(
     private val currentStore: suspend () -> RecordingStore,
     private val fallbackStore: RecordingStore,
+    /** Every place to read from; by default only the current one. */
+    private val readStores: suspend () -> List<RecordingStore> = { listOf(currentStore()) },
 ) {
-    /** @throws FolderUnavailableException when the current folder cannot be read. */
+    /** @throws FolderUnavailableException when none of the places can be read. */
     suspend fun list(): List<Recording> {
-        val store = currentStore()
-        return store.list()
-            .map { it.copy(metadata = store.metadata(it)) }
-            .sortedByDescending { it.lastModified }
+        val stores = readStores()
+        val failures = mutableListOf<FolderUnavailableException>()
+        val recordings =
+            stores.flatMap { store ->
+                try {
+                    store.list().map { it.copy(metadata = store.metadata(it)) }
+                } catch (unavailable: FolderUnavailableException) {
+                    failures += unavailable
+                    emptyList()
+                }
+            }
+        if (stores.isNotEmpty() && failures.size == stores.size) throw failures.first()
+        return recordings.sortedByDescending { it.lastModified }
     }
 
-    suspend fun delete(recording: Recording): Boolean = currentStore().delete(recording)
+    suspend fun delete(recording: Recording): Boolean =
+        (readStores().firstOrNull { it.owns(recording) } ?: currentStore()).delete(recording)
 
     suspend fun storage(): StorageInfo? = currentStore().storage()
 
@@ -71,11 +84,15 @@ class RecordingsRepository(
             return RecordingsRepository(currentStore = { store }, fallbackStore = store)
         }
 
-        /** Follows the folder chosen in the settings, falling back to the app folder. */
+        /** Keeps new recordings where the settings say and lists every place, falling back to the app folder. */
         fun create(context: Context): RecordingsRepository {
             val appContext = context.applicationContext
             val stores = RecordingStores(appContext, SettingsRepository.create(appContext))
-            return RecordingsRepository(currentStore = { stores.current() }, fallbackStore = stores.default)
+            return RecordingsRepository(
+                currentStore = stores::current,
+                fallbackStore = stores.appFolder,
+                readStores = stores::readable,
+            )
         }
     }
 }

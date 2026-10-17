@@ -41,12 +41,13 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             countdownSeconds =
                 this[COUNTDOWN_SECONDS]?.takeIf { it in AppSettings.COUNTDOWN_OPTIONS }
                     ?: defaults.countdownSeconds,
-            recordingsFolder = this[RECORDINGS_FOLDER],
+            storageLocation = this[STORAGE_LOCATION].toEnum() ?: defaults.storageLocation,
             autoStopMinutes =
                 this[AUTO_STOP_MINUTES]?.takeIf { it in AppSettings.AUTO_STOP_OPTIONS }
                     ?: defaults.autoStopMinutes,
             stopOnLowStorage = this[STOP_ON_LOW_STORAGE] ?: defaults.stopOnLowStorage,
             chooseContent = this[CHOOSE_CONTENT] ?: defaults.chooseContent,
+            onboardingSeen = this[ONBOARDING_SEEN] ?: defaults.onboardingSeen,
         )
     }
 
@@ -61,8 +62,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         this[AUTO_STOP_MINUTES] = settings.autoStopMinutes
         this[STOP_ON_LOW_STORAGE] = settings.stopOnLowStorage
         this[CHOOSE_CONTENT] = settings.chooseContent
-        val folder = settings.recordingsFolder
-        if (folder == null) remove(RECORDINGS_FOLDER) else this[RECORDINGS_FOLDER] = folder
+        this[ONBOARDING_SEEN] = settings.onboardingSeen
+        this[STORAGE_LOCATION] = settings.storageLocation.name
+        remove(LEGACY_RECORDINGS_FOLDER)
     }
 
     private inline fun <reified E : Enum<E>> String?.toEnum(): E? =
@@ -76,10 +78,14 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val SHOW_OVERLAY = booleanPreferencesKey("show_overlay")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val COUNTDOWN_SECONDS = intPreferencesKey("countdown_seconds")
-        private val RECORDINGS_FOLDER = stringPreferencesKey("recordings_folder")
+        private val STORAGE_LOCATION = stringPreferencesKey("storage_location")
+
+        /** The folder chosen in older versions, which could be any folder; it is forgotten. */
+        private val LEGACY_RECORDINGS_FOLDER = stringPreferencesKey("recordings_folder")
         private val AUTO_STOP_MINUTES = intPreferencesKey("auto_stop_minutes")
         private val STOP_ON_LOW_STORAGE = booleanPreferencesKey("stop_on_low_storage")
         private val CHOOSE_CONTENT = booleanPreferencesKey("choose_content")
+        private val ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
 
         fun create(context: Context): SettingsRepository =
             SettingsRepository(context.applicationContext.settingsDataStore)

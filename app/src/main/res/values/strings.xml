@@ -43,22 +43,18 @@
     <string name="toast_overlay_permission">Autorize a sobreposição e toque em iniciar novamente.</string>
     <string name="toast_capture_denied">Captura não autorizada.</string>
     <string name="toast_audio_needs_microphone">O modo de áudio selecionado precisa do microfone.</string>
-    <string name="toast_microphone_needs_headphones">Para gravar só o microfone, conecte um fone. Pelo alto-falante, o som do app entra na gravação.</string>
-    <string name="toast_headphones_removed">O fone foi removido: a gravação foi finalizada para o som do app não entrar pelo microfone.</string>
+    <string name="dialog_headphones_title">Conecte um fone</string>
+    <string name="dialog_headphones_message">Para gravar só o microfone, conecte um fone. Pelo alto-falante, o som do app entra na gravação.</string>
+    <string name="dialog_ok">OK</string>
+    <string name="result_dialog_title">Gravação finalizada</string>
+    <string name="result_dialog_save">Salvar</string>
+    <string name="result_dialog_delete">Deletar</string>
+    <string name="toast_recording_deleted">Gravação deletada.</string>
+    <string name="toast_headphones_removed">Fone removido: gravação finalizada.</string>
 
     <!-- Settings -->
     <string name="settings_title">Configurações</string>
     <string name="settings_subtitle">Ajuste o app do seu jeito.</string>
-    <string name="settings_folder_title">Pasta das gravações</string>
-    <string name="settings_folder_default">Pasta padrão do app</string>
-    <string name="settings_folder_choose">Escolher pasta</string>
-    <string name="settings_folder_reset">Usar a pasta padrão</string>
-    <string name="settings_folder_note">As gravações já feitas ficam na pasta anterior. Funcionam pastas do armazenamento do aparelho ou do cartão SD; pastas em nuvem, como o Google Drive, não.</string>
-    <string name="settings_folder_unsupported">Escolha uma pasta do armazenamento do aparelho ou do cartão SD.</string>
-    <string name="settings_folder_not_writable">Não é possível gravar nessa pasta. Escolha outra.</string>
-    <string name="settings_folder_internal">Armazenamento interno</string>
-    <string name="settings_folder_card">Cartão SD</string>
-    <string name="settings_folder_path">%1$s › %2$s</string>
     <string name="settings_section_recording">Gravação</string>
     <string name="settings_remember">Lembrar minhas escolhas</string>
     <string name="settings_remember_description">Qualidade, áudio e tela limpa voltam como você deixou.</string>
@@ -108,8 +104,8 @@
         <item quantity="one">%d gravação</item>
         <item quantity="other">%d gravações</item>
     </plurals>
-    <string name="gallery_folder_unavailable">Pasta indisponível</string>
-    <string name="gallery_folder_unavailable_description">Não foi possível ler a pasta escolhida. Ela pode ter sido apagada ou o acesso foi retirado. Escolha outra nas configurações.</string>
+    <string name="gallery_folder_unavailable">Gravações indisponíveis</string>
+    <string name="gallery_folder_unavailable_description">Não foi possível ler o local das gravações. Confira as configurações de armazenamento.</string>
     <string name="gallery_open_settings">Abrir configurações</string>
     <string name="toast_no_player">Nenhum reprodutor disponível.</string>
     <string name="toast_delete_failed">Não foi possível apagar.</string>
@@ -154,7 +150,7 @@
     <string name="toast_recording_failed">A gravação falhou.</string>
     <string name="toast_recording_failed_reason">A gravação falhou: %1$s</string>
     <string name="toast_recording_saved">Gravação salva: %1$s</string>
-    <string name="toast_saved_in_default_folder">Não foi possível salvar na pasta escolhida. A gravação ficou na pasta padrão: %1$s</string>
+    <string name="toast_saved_in_default_folder">Não foi possível salvar no local escolhido. A gravação ficou na pasta privada do app: %1$s</string>
     <string name="toast_not_saved">Não foi possível salvar a gravação.</string>
     <string name="notification_title_saving">Salvando a gravação…</string>
     <string name="notification_text_saving">Copiando para a pasta escolhida.</string>

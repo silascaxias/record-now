@@ -1,0 +1,14 @@
+<resources>
+    <string name="settings_storage_title">Dónde guardar las grabaciones</string>
+    <string name="settings_storage_subtitle">Las nuevas grabaciones van al lugar elegido.</string>
+    <string name="settings_storage_public">Pública</string>
+    <string name="settings_storage_public_description">Películas/RecordNow: aparece en la Galería del dispositivo y sigue ahí después de desinstalar la app.</string>
+    <string name="settings_storage_private">Privada</string>
+    <string name="settings_storage_private_description">Solo la app la ve. Se borra si desinstalas la app.</string>
+    <string name="settings_storage_old_android">En este Android solo existe el lugar privado.</string>
+    <string name="settings_storage_switch_title">¿Cambiar el lugar?</string>
+    <string name="settings_storage_switch_message">Las grabaciones que ya hiciste siguen donde están y aparecen en la galería. Solo las nuevas van al lugar %1$s. Las grabaciones privadas se borran si desinstalas la app.</string>
+    <string name="settings_storage_switch_confirm">Cambiar</string>
+    <string name="settings_storage_public_short">público</string>
+    <string name="settings_storage_private_short">privado</string>
+</resources>

@@ -3,6 +3,7 @@ package com.silas.screenrecorder.ui.settings
 import app.cash.turbine.test
 import com.silas.screenrecorder.data.AppSettings
 import com.silas.screenrecorder.data.SettingsRepository
+import com.silas.screenrecorder.data.StorageLocation
 import com.silas.screenrecorder.data.ThemeMode
 import com.silas.screenrecorder.testutil.MainDispatcherRule
 import com.silas.screenrecorder.testutil.testDataStore
@@ -94,33 +95,15 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `a chosen folder is stored and shown`() =
+    fun `a chosen storage location is stored and shown`() =
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()
             viewModel.uiState.test {
                 awaitItem()
 
-                viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
+                viewModel.onStorageLocationChange(StorageLocation.Private)
 
-                assertEquals(
-                    "content://com.android.externalstorage.documents/tree/primary%3AMovies",
-                    awaitItem().recordingsFolder,
-                )
-            }
-        }
-
-    @Test
-    fun `going back to the default folder clears the choice`() =
-        runTest(mainRule.dispatcher) {
-            val viewModel = viewModel()
-            viewModel.uiState.test {
-                awaitItem()
-                viewModel.onFolderChange("content://com.android.externalstorage.documents/tree/primary%3AMovies")
-                awaitItem()
-
-                viewModel.onFolderChange(null)
-
-                assertEquals(null, awaitItem().recordingsFolder)
+                assertEquals(StorageLocation.Private, awaitItem().storageLocation)
             }
         }
 

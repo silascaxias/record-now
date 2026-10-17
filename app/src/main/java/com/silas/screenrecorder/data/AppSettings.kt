@@ -28,14 +28,16 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.System,
     /** Seconds to wait before recording starts; one of [COUNTDOWN_OPTIONS]. */
     val countdownSeconds: Int = 0,
-    /** Tree URI (as text) of the folder chosen for recordings; null means the default folder. */
-    val recordingsFolder: String? = null,
+    /** Where new recordings go; the ones already made stay where they are. */
+    val storageLocation: StorageLocation = StorageLocation.Public,
     /** Minutes after which a recording stops by itself; one of [AUTO_STOP_OPTIONS], zero means never. */
     val autoStopMinutes: Int = 0,
     /** Stops a recording before the device runs out of space. */
     val stopOnLowStorage: Boolean = true,
     /** Lets the user pick the app or the whole screen in the system consent (Android 14+). */
     val chooseContent: Boolean = false,
+    /** Set once the tutorial that explains the floating bubble has been shown. */
+    val onboardingSeen: Boolean = false,
 ) {
     companion object {
         val COUNTDOWN_OPTIONS = listOf(0, 3, 5)

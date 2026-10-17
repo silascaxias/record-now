@@ -6,7 +6,7 @@ import java.io.File
 
 private const val CONTENT_PREFIX = "content://"
 
-/** True when the recording lives in a folder the user chose, so its id is already a content URI. */
+/** True when the recording lives in the public folder, so its id is already a content URI. */
 fun Recording.isDocument(): Boolean = id.startsWith(CONTENT_PREFIX)
 
 /** The address other apps (and the preview loader) use to open this recording. */

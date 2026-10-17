@@ -11,7 +11,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -35,10 +34,11 @@ class SettingsRepositoryTest {
             assertEquals(false, settings.showOverlay)
             assertEquals(ThemeMode.System, settings.themeMode)
             assertEquals(0, settings.countdownSeconds)
-            assertNull(settings.recordingsFolder)
+            assertEquals(StorageLocation.Public, settings.storageLocation)
             assertEquals(0, settings.autoStopMinutes)
             assertEquals(true, settings.stopOnLowStorage)
             assertEquals(false, settings.chooseContent)
+            assertEquals(false, settings.onboardingSeen)
         }
 
     @Test
@@ -54,10 +54,11 @@ class SettingsRepositoryTest {
                     showOverlay = true,
                     themeMode = ThemeMode.Dark,
                     countdownSeconds = 5,
-                    recordingsFolder = "content://tree/primary%3AMovies%2FRecordNow",
+                    storageLocation = StorageLocation.Private,
                     autoStopMinutes = 30,
                     stopOnLowStorage = false,
                     chooseContent = true,
+                    onboardingSeen = true,
                 )
 
             repository.update { wanted }
@@ -80,14 +81,12 @@ class SettingsRepositoryTest {
         }
 
     @Test
-    fun `clearing the folder returns to the default one`() =
+    fun `the folder chosen in older versions is ignored`() =
         runTest(UnconfinedTestDispatcher()) {
-            val repository = SettingsRepository(newStore())
-            repository.update { it.copy(recordingsFolder = "content://tree/x") }
+            val store = newStore()
+            store.edit { it[stringPreferencesKey("recordings_folder")] = "content://tree/x" }
 
-            repository.update { it.copy(recordingsFolder = null) }
-
-            assertNull(repository.settings.first().recordingsFolder)
+            assertEquals(StorageLocation.Public, SettingsRepository(store).settings.first().storageLocation)
         }
 
     @Test
@@ -98,6 +97,7 @@ class SettingsRepositoryTest {
                 it[stringPreferencesKey("quality")] = "8K"
                 it[stringPreferencesKey("audio_mode")] = "SURROUND"
                 it[stringPreferencesKey("theme_mode")] = "Sepia"
+                it[stringPreferencesKey("storage_location")] = "Cloud"
             }
 
             val settings = SettingsRepository(store).settings.first()
@@ -105,6 +105,7 @@ class SettingsRepositoryTest {
             assertEquals(VideoQuality.P720, settings.quality)
             assertEquals(AudioMode.NONE, settings.audioMode)
             assertEquals(ThemeMode.System, settings.themeMode)
+            assertEquals(StorageLocation.Public, settings.storageLocation)
         }
 
     @Test

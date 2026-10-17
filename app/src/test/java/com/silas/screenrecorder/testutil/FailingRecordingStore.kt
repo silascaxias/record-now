@@ -11,6 +11,8 @@ import java.util.Date
 
 /** A folder that cannot be read or written, like a chosen folder whose access was revoked. */
 class FailingRecordingStore(override val isDefault: Boolean = false) : RecordingStore {
+    override fun owns(recording: Recording) = false
+
     override suspend fun list(): List<Recording> = throw FolderUnavailableException()
 
     override suspend fun metadata(recording: Recording): RecordingMetadata? = null

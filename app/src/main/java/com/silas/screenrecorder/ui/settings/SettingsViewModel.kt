@@ -1,9 +1,14 @@
 package com.silas.screenrecorder.ui.settings
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.silas.screenrecorder.data.AppSettings
 import com.silas.screenrecorder.data.SettingsRepository
+import com.silas.screenrecorder.data.StorageLocation
 import com.silas.screenrecorder.data.ThemeMode
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,10 +30,15 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun onStopOnLowStorageChange(enabled: Boolean) = change { it.copy(stopOnLowStorage = enabled) }
 
-    /** A tree URI as text, or null to go back to the default folder. */
-    fun onFolderChange(folder: String?) = change { it.copy(recordingsFolder = folder) }
+    fun onStorageLocationChange(location: StorageLocation) = change { it.copy(storageLocation = location) }
 
-    private fun change(transform: (AppSettings) -> AppSettings) {
+    /** Stores a change to any setting; the tutorial uses it to offer all of them. */
+    fun change(transform: (AppSettings) -> AppSettings) {
         viewModelScope.launch { repository.update(transform) }
     }
 }
+
+fun settingsViewModelFactory(context: Context): ViewModelProvider.Factory =
+    viewModelFactory {
+        initializer { SettingsViewModel(SettingsRepository.create(context.applicationContext)) }
+    }

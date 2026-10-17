@@ -1,0 +1,14 @@
+<resources>
+    <string name="settings_storage_title">Where to keep recordings</string>
+    <string name="settings_storage_subtitle">New recordings go to the place you choose.</string>
+    <string name="settings_storage_public">Public</string>
+    <string name="settings_storage_public_description">Movies/RecordNow: shows up in the gallery of the device and stays after you uninstall the app.</string>
+    <string name="settings_storage_private">Private</string>
+    <string name="settings_storage_private_description">Only the app sees it. It is deleted if you uninstall the app.</string>
+    <string name="settings_storage_old_android">On this Android only the private place exists.</string>
+    <string name="settings_storage_switch_title">Change the place?</string>
+    <string name="settings_storage_switch_message">The recordings you already made stay where they are and show up in the gallery. Only new ones go to the %1$s place. Private recordings are deleted if you uninstall the app.</string>
+    <string name="settings_storage_switch_confirm">Change</string>
+    <string name="settings_storage_public_short">public</string>
+    <string name="settings_storage_private_short">private</string>
+</resources>

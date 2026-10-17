@@ -2,9 +2,13 @@ package com.silas.screenrecorder.e2e.support
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.Until
+import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.AppSettings
 import com.silas.screenrecorder.data.SettingsRepository
+import com.silas.screenrecorder.data.StorageLocation
 import com.silas.screenrecorder.service.BubbleService
 import com.silas.screenrecorder.service.RecordingState
 import com.silas.screenrecorder.service.RecordingStateHolder
@@ -27,13 +31,14 @@ class E2ERule : TestWatcher() {
         allowOverlay(true)
         shell("pm grant $PACKAGE android.permission.POST_NOTIFICATIONS")
         shell("pm grant $PACKAGE android.permission.RECORD_AUDIO")
-        configure { AppSettings() }
+        configure { AppSettings(onboardingSeen = true, storageLocation = StorageLocation.Private) }
         RecordingsAssert.clear(context)
         resetScreen()
     }
 
     override fun finished(description: Description) {
         stopServices()
+        dismissResultDialog()
         RecordingsAssert.clear(context)
         resetScreen()
     }
@@ -42,6 +47,12 @@ class E2ERule : TestWatcher() {
         shell("cmd statusbar collapse")
         device.pressHome()
         device.waitForIdle()
+    }
+
+    /** A recording that ends leaves a dialog open; keeping the recording is what closing it does. */
+    private fun dismissResultDialog() {
+        val save = By.text(context.getString(R.string.result_dialog_save))
+        device.wait(Until.findObject(save), DIALOG_WAIT_MS)?.click()
     }
 
     fun allowOverlay(allowed: Boolean) {
@@ -74,5 +85,6 @@ class E2ERule : TestWatcher() {
     companion object {
         const val PACKAGE = "com.silas.screenrecorder"
         private const val STOP_TIMEOUT_MS = 10_000L
+        private const val DIALOG_WAIT_MS = 2_000L
     }
 }

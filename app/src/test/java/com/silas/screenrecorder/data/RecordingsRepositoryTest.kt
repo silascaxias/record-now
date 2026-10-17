@@ -3,6 +3,7 @@ package com.silas.screenrecorder.data
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
 import com.silas.screenrecorder.testutil.FailingRecordingStore
+import com.silas.screenrecorder.testutil.FakeDocumentStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -24,8 +25,10 @@ class RecordingsRepositoryTest {
     private val defaultDirectory by lazy { File(folder.root, "default") }
     private val defaultStore by lazy { AppFolderStore(defaultDirectory, UnconfinedTestDispatcher()) }
 
-    private fun repository(current: RecordingStore = defaultStore) =
-        RecordingsRepository(currentStore = { current }, fallbackStore = defaultStore)
+    private fun repository(
+        current: RecordingStore = defaultStore,
+        readStores: List<RecordingStore> = listOf(current),
+    ) = RecordingsRepository(currentStore = { current }, fallbackStore = defaultStore, readStores = { readStores })
 
     private fun video(
         name: String,
@@ -125,5 +128,50 @@ class RecordingsRepositoryTest {
             RecordingsRepository(currentStore = { counting }, fallbackStore = counting).publish(temporary, metadata)
 
             assertEquals(1, attempts)
+        }
+
+    @Test
+    fun `recordings of every place are listed together, newest first`() =
+        runTest {
+            video("private.mp4", modified = 2_000_000)
+            val public = FakeDocumentStore(FakeDocumentStore.recording("public.mp4", modified = 3_000_000))
+
+            val recordings = repository(readStores = listOf(public, defaultStore)).list()
+
+            assertEquals(listOf("public.mp4", "private.mp4"), recordings.map { it.name })
+        }
+
+    @Test
+    fun `a place that cannot be read does not hide the others`() =
+        runTest {
+            video("kept.mp4", modified = 1_000_000)
+
+            val recordings = repository(readStores = listOf(FailingRecordingStore(), defaultStore)).list()
+
+            assertEquals(listOf("kept.mp4"), recordings.map { it.name })
+        }
+
+    @Test
+    fun `the error is reported when no place can be read`() =
+        runTest {
+            val failing = listOf(FailingRecordingStore(), FailingRecordingStore())
+
+            val result = runCatching { repository(readStores = failing).list() }
+
+            assertTrue(result.exceptionOrNull() is FolderUnavailableException)
+        }
+
+    @Test
+    fun `a recording is deleted in the place that keeps it`() =
+        runTest {
+            val file = video("private.mp4", modified = 1_000_000)
+            val publicRecording = FakeDocumentStore.recording("public.mp4", modified = 2_000_000)
+            val public = FakeDocumentStore(publicRecording)
+            val repository = repository(current = public, readStores = listOf(public, defaultStore))
+
+            assertTrue(repository.delete(repository.list().first { it.name == "private.mp4" }))
+
+            assertFalse(file.exists())
+            assertEquals(listOf(publicRecording), public.recordings)
         }
 }

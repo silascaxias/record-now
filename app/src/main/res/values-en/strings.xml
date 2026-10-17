@@ -43,22 +43,18 @@
     <string name="toast_overlay_permission">Allow display over other apps and tap start again.</string>
     <string name="toast_capture_denied">Capture not allowed.</string>
     <string name="toast_audio_needs_microphone">The selected audio mode needs the microphone.</string>
-    <string name="toast_microphone_needs_headphones">To record only the microphone, connect headphones. Through the speaker the sound of the app gets into the recording.</string>
-    <string name="toast_headphones_removed">The headphones were removed: the recording ended so the sound of the app does not get in through the microphone.</string>
+    <string name="dialog_headphones_title">Connect headphones</string>
+    <string name="dialog_headphones_message">To record only the microphone, connect headphones. Through the speaker the sound of the app gets into the recording.</string>
+    <string name="dialog_ok">OK</string>
+    <string name="result_dialog_title">Recording finished</string>
+    <string name="result_dialog_save">Save</string>
+    <string name="result_dialog_delete">Delete</string>
+    <string name="toast_recording_deleted">Recording deleted.</string>
+    <string name="toast_headphones_removed">Headphones removed: recording ended.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_subtitle">Set up the app your way.</string>
-    <string name="settings_folder_title">Recordings folder</string>
-    <string name="settings_folder_default">Default app folder</string>
-    <string name="settings_folder_choose">Choose folder</string>
-    <string name="settings_folder_reset">Use the default folder</string>
-    <string name="settings_folder_note">Recordings already made stay in the previous folder. Folders on device storage or the SD card work; cloud folders, such as Google Drive, do not.</string>
-    <string name="settings_folder_unsupported">Choose a folder on device storage or the SD card.</string>
-    <string name="settings_folder_not_writable">Can\'t write to this folder. Choose another one.</string>
-    <string name="settings_folder_internal">Internal storage</string>
-    <string name="settings_folder_card">SD card</string>
-    <string name="settings_folder_path">%1$s › %2$s</string>
     <string name="settings_section_recording">Recording</string>
     <string name="settings_remember">Remember my choices</string>
     <string name="settings_remember_description">Quality, audio and clean screen come back as you left them.</string>
@@ -108,8 +104,8 @@
         <item quantity="one">%d recording</item>
         <item quantity="other">%d recordings</item>
     </plurals>
-    <string name="gallery_folder_unavailable">Folder unavailable</string>
-    <string name="gallery_folder_unavailable_description">Couldn\'t read the chosen folder. It may have been deleted or access was revoked. Choose another one in settings.</string>
+    <string name="gallery_folder_unavailable">Recordings unavailable</string>
+    <string name="gallery_folder_unavailable_description">The place of the recordings could not be read. Check the storage settings.</string>
     <string name="gallery_open_settings">Open settings</string>
     <string name="toast_no_player">No player available.</string>
     <string name="toast_delete_failed">Couldn\'t delete.</string>
@@ -154,7 +150,7 @@
     <string name="toast_recording_failed">The recording failed.</string>
     <string name="toast_recording_failed_reason">The recording failed: %1$s</string>
     <string name="toast_recording_saved">Recording saved: %1$s</string>
-    <string name="toast_saved_in_default_folder">Couldn\'t save to the chosen folder. The recording was kept in the default folder: %1$s</string>
+    <string name="toast_saved_in_default_folder">Could not save in the chosen place. The recording stayed in the private folder of the app: %1$s</string>
     <string name="toast_not_saved">Couldn\'t save the recording.</string>
     <string name="notification_title_saving">Saving the recording…</string>
     <string name="notification_text_saving">Copying to the chosen folder.</string>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="onboarding_skip">Omitir</string>
+    <string name="onboarding_next">Siguiente</string>
+    <string name="onboarding_start">Empezar</string>
+    <string name="onboarding_tap_title">Graba con un toque</string>
+    <string name="onboarding_tap_body">Al abrir la app, un círculo flotante queda en la pantalla. Tócalo para elegir Grabar o abrir los Ajustes. Mientras grabas, se convierte en pausa y ofrece Pausar y Detener.</string>
+    <string name="onboarding_options_title">Tú eliges qué grabar</string>
+    <string name="onboarding_options_body">El botón de Ajustes del círculo abre la app, donde configuras la calidad, el audio y si el círculo sigue visible durante la grabación. El modo micrófono pide auriculares para que el sonido de la app no entre en la grabación.</string>
+    <string name="onboarding_close_title">Para cerrar el círculo, arrástralo</string>
+    <string name="onboarding_close_body">Arrastra el círculo hasta la barra superior o la inferior de la pantalla y suéltalo: se cierra. Solo funciona cuando no estás grabando. Para recuperarlo, abre la app de nuevo.</string>
+    <string name="settings_tutorial">Ver el tutorial</string>
+    <string name="onboarding_storage_title">Dónde guardar tus grabaciones</string>
+    <string name="onboarding_appearance_title">Apariencia</string>
+    <string name="onboarding_recording_title">Durante la grabación</string>
+    <string name="onboarding_choices_hint">Puedes omitir: lo que no elijas queda con las opciones predeterminadas. Todo se puede cambiar después en Ajustes.</string>
+</resources>

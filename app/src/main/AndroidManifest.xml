@@ -30,8 +30,19 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.settings.SettingsActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.result.RecordingResultActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.Transparent" />
 
         <activity
             android:name=".ui.home.RecordingLauncherActivity"

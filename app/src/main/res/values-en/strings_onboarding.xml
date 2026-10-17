@@ -1,0 +1,16 @@
+<resources>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_tap_title">Record with a tap</string>
+    <string name="onboarding_tap_body">When you open the app, a floating circle stays on the screen. Tap it to choose Record or open the Settings. While recording it turns into pause and offers Pause and Stop.</string>
+    <string name="onboarding_options_title">You choose what to record</string>
+    <string name="onboarding_options_body">The Settings button of the circle opens the app, where you set the quality, the audio and whether the circle stays visible while recording. The microphone mode asks for headphones, so the sound of the app does not get into the recording.</string>
+    <string name="onboarding_close_title">To close the circle, drag it</string>
+    <string name="onboarding_close_body">Drag the circle to the top or the bottom bar of the screen and let go: it closes. It only works while you are not recording. To bring it back, open the app again.</string>
+    <string name="settings_tutorial">See the tutorial</string>
+    <string name="onboarding_storage_title">Where to keep your recordings</string>
+    <string name="onboarding_appearance_title">Appearance</string>
+    <string name="onboarding_recording_title">While recording</string>
+    <string name="onboarding_choices_hint">You can skip: whatever you do not choose keeps the default options. Everything can be changed later in Settings.</string>
+</resources>

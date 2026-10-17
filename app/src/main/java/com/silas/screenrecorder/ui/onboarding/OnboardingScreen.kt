@@ -39,8 +39,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.AppSettings
+import com.silas.screenrecorder.ui.components.AppCard
+import com.silas.screenrecorder.ui.components.SectionHeader
+import com.silas.screenrecorder.ui.home.AudioOptions
+import com.silas.screenrecorder.ui.home.QualityOptions
+import com.silas.screenrecorder.ui.home.availableAudioModes
 import com.silas.screenrecorder.ui.settings.AppearanceSection
-import com.silas.screenrecorder.ui.settings.RecordingSection
+import com.silas.screenrecorder.ui.settings.AutoStopSection
+import com.silas.screenrecorder.ui.settings.CountdownSection
 import com.silas.screenrecorder.ui.settings.StorageLocationSection
 import kotlinx.coroutines.launch
 
@@ -59,7 +65,7 @@ private sealed interface OnboardingPage {
     ) : OnboardingPage
 }
 
-private enum class ChoiceTopic { Storage, Appearance, Recording }
+private enum class ChoiceTopic { Storage, Quality, Audio, Countdown, AutoStop, Appearance }
 
 private val PAGES =
     listOf(
@@ -71,8 +77,11 @@ private val PAGES =
         ),
         OnboardingPage.Explanation(R.string.onboarding_close_title, R.string.onboarding_close_body, icon = null),
         OnboardingPage.Choices(R.string.onboarding_storage_title, ChoiceTopic.Storage),
+        OnboardingPage.Choices(R.string.onboarding_quality_title, ChoiceTopic.Quality),
+        OnboardingPage.Choices(R.string.onboarding_audio_title, ChoiceTopic.Audio),
+        OnboardingPage.Choices(R.string.onboarding_countdown_title, ChoiceTopic.Countdown),
+        OnboardingPage.Choices(R.string.onboarding_autostop_title, ChoiceTopic.AutoStop),
         OnboardingPage.Choices(R.string.onboarding_appearance_title, ChoiceTopic.Appearance),
-        OnboardingPage.Choices(R.string.onboarding_recording_title, ChoiceTopic.Recording),
     )
 
 /**
@@ -160,19 +169,54 @@ private fun ChoicesPage(
                     onChange = { location -> onSettingsChange { it.copy(storageLocation = location) } },
                     confirmChange = false,
                 )
+            ChoiceTopic.Quality ->
+                ChoiceCard(R.drawable.ic_monitor, R.string.home_quality, R.string.home_quality_subtitle) {
+                    QualityOptions(
+                        selected = settings.quality,
+                        onSelect = { quality -> onSettingsChange { it.copy(quality = quality) } },
+                    )
+                }
+            ChoiceTopic.Audio ->
+                ChoiceCard(R.drawable.ic_mic, R.string.home_audio, R.string.home_audio_subtitle) {
+                    AudioOptions(
+                        modes = availableAudioModes(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q),
+                        selected = settings.audioMode,
+                        onSelect = { mode -> onSettingsChange { it.copy(audioMode = mode) } },
+                    )
+                }
+            ChoiceTopic.Countdown ->
+                CountdownSection(
+                    selected = settings.countdownSeconds,
+                    onChange = { seconds -> onSettingsChange { it.copy(countdownSeconds = seconds) } },
+                )
+            ChoiceTopic.AutoStop ->
+                AutoStopSection(
+                    minutes = settings.autoStopMinutes,
+                    stopOnLowStorage = settings.stopOnLowStorage,
+                    onMinutesChange = { minutes -> onSettingsChange { it.copy(autoStopMinutes = minutes) } },
+                    onStopOnLowStorageChange = { value -> onSettingsChange { it.copy(stopOnLowStorage = value) } },
+                )
             ChoiceTopic.Appearance ->
                 AppearanceSection(
                     selected = settings.themeMode,
                     onThemeModeChange = { mode -> onSettingsChange { it.copy(themeMode = mode) } },
                 )
-            ChoiceTopic.Recording ->
-                RecordingSection(
-                    settings = settings,
-                    onRememberChoicesChange = { value -> onSettingsChange { it.copy(rememberChoices = value) } },
-                    onCountdownChange = { seconds -> onSettingsChange { it.copy(countdownSeconds = seconds) } },
-                    onAutoStopChange = { minutes -> onSettingsChange { it.copy(autoStopMinutes = minutes) } },
-                    onStopOnLowStorageChange = { value -> onSettingsChange { it.copy(stopOnLowStorage = value) } },
-                )
+        }
+    }
+}
+
+/** A card like the ones in the settings, for the choices that live on the Home screen. */
+@Composable
+private fun ChoiceCard(
+    @DrawableRes icon: Int,
+    @StringRes title: Int,
+    @StringRes subtitle: Int,
+    content: @Composable () -> Unit,
+) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionHeader(iconRes = icon, title = stringResource(title), subtitle = stringResource(subtitle))
+            content()
         }
     }
 }

@@ -12,6 +12,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.silas.screenrecorder.R
 import com.silas.screenrecorder.data.AppSettings
 import com.silas.screenrecorder.data.ThemeMode
+import com.silas.screenrecorder.recording.AudioMode
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -57,11 +58,17 @@ class OnboardingScreenTest {
         show(onFinish = { finished++ })
         repeat(3) { next() }
 
-        compose.onNodeWithText(text(R.string.onboarding_storage_title)).assertIsDisplayed()
-        next()
-        compose.onNodeWithText(text(R.string.onboarding_appearance_title)).assertIsDisplayed()
-        next()
-        compose.onNodeWithText(text(R.string.onboarding_recording_title)).assertIsDisplayed()
+        for (title in listOf(
+            R.string.onboarding_storage_title,
+            R.string.onboarding_quality_title,
+            R.string.onboarding_audio_title,
+            R.string.onboarding_countdown_title,
+            R.string.onboarding_autostop_title,
+            R.string.onboarding_appearance_title,
+        )) {
+            compose.onNodeWithText(text(title)).assertIsDisplayed()
+            if (title != R.string.onboarding_appearance_title) next()
+        }
         compose.onNodeWithText(text(R.string.onboarding_start)).performClick()
 
         assertEquals(1, finished)
@@ -70,11 +77,15 @@ class OnboardingScreenTest {
     @Test
     fun a_choice_is_reported_and_what_is_not_chosen_stays_at_the_default() {
         show()
-        repeat(4) { next() }
+        repeat(5) { next() }
 
+        compose.onNodeWithText(text(R.string.audio_mic)).performClick()
+        next()
+        next()
+        next()
         compose.onNodeWithText(text(R.string.theme_dark)).performClick()
 
-        assertEquals(AppSettings().copy(themeMode = ThemeMode.Dark), settings)
+        assertEquals(AppSettings().copy(audioMode = AudioMode.MIC, themeMode = ThemeMode.Dark), settings)
     }
 
     @Test

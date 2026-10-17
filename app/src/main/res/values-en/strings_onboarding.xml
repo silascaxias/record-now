@@ -11,6 +11,9 @@
     <string name="settings_tutorial">See the tutorial</string>
     <string name="onboarding_storage_title">Where to keep your recordings</string>
     <string name="onboarding_appearance_title">Appearance</string>
-    <string name="onboarding_recording_title">While recording</string>
     <string name="onboarding_choices_hint">You can skip: whatever you do not choose keeps the default options. Everything can be changed later in Settings.</string>
+    <string name="onboarding_quality_title">Recording quality</string>
+    <string name="onboarding_audio_title">Recording audio</string>
+    <string name="onboarding_countdown_title">Countdown</string>
+    <string name="onboarding_autostop_title">Automatic stop</string>
 </resources>

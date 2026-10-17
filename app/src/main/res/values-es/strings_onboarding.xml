@@ -11,6 +11,9 @@
     <string name="settings_tutorial">Ver el tutorial</string>
     <string name="onboarding_storage_title">Dónde guardar tus grabaciones</string>
     <string name="onboarding_appearance_title">Apariencia</string>
-    <string name="onboarding_recording_title">Durante la grabación</string>
     <string name="onboarding_choices_hint">Puedes omitir: lo que no elijas queda con las opciones predeterminadas. Todo se puede cambiar después en Ajustes.</string>
+    <string name="onboarding_quality_title">Calidad de la grabación</string>
+    <string name="onboarding_audio_title">Audio de la grabación</string>
+    <string name="onboarding_countdown_title">Cuenta regresiva</string>
+    <string name="onboarding_autostop_title">Parada automática</string>
 </resources>

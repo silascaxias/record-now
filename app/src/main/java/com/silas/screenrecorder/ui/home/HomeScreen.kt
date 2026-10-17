@@ -225,25 +225,34 @@ private fun QualityCard(
         onExpandedChange = onExpandedChange,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            for (quality in VideoQuality.entries) {
-                QualityOption(
-                    quality = quality,
-                    selected = quality == selected,
-                    onClick = { onSelect(quality) },
-                    modifier =
-                        Modifier.weight(
-                            when {
-                                quality == selected -> 1.5f
-                                quality == VideoQuality.NATIVE -> 1.25f
-                                else -> 1f
-                            },
-                        ),
-                )
-            }
+        QualityOptions(selected, onSelect)
+    }
+}
+
+/** The qualities side by side; the Home screen and the tutorial both offer them. */
+@Composable
+internal fun QualityOptions(
+    selected: VideoQuality,
+    onSelect: (VideoQuality) -> Unit,
+) {
+    Row(
+        modifier = Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        for (quality in VideoQuality.entries) {
+            QualityOption(
+                quality = quality,
+                selected = quality == selected,
+                onClick = { onSelect(quality) },
+                modifier =
+                    Modifier.weight(
+                        when {
+                            quality == selected -> 1.5f
+                            quality == VideoQuality.NATIVE -> 1.25f
+                            else -> 1f
+                        },
+                    ),
+            )
         }
     }
 }
@@ -316,10 +325,20 @@ private fun AudioCard(
         onExpandedChange = onExpandedChange,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.selectableGroup()) {
-            for (mode in modes) {
-                AudioOption(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
-            }
+        AudioOptions(modes, selected, onSelect)
+    }
+}
+
+/** The audio modes as a list of radio rows; the Home screen and the tutorial both offer them. */
+@Composable
+internal fun AudioOptions(
+    modes: List<AudioMode>,
+    selected: AudioMode,
+    onSelect: (AudioMode) -> Unit,
+) {
+    Column(modifier = Modifier.selectableGroup()) {
+        for (mode in modes) {
+            AudioOption(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
         }
     }
 }

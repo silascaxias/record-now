@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -66,7 +68,7 @@ class OnboardingScreenTest {
             R.string.onboarding_autostop_title,
             R.string.onboarding_appearance_title,
         )) {
-            compose.onNodeWithText(text(title)).assertIsDisplayed()
+            compose.onAllNodesWithText(text(title)).onFirst().assertIsDisplayed()
             if (title != R.string.onboarding_appearance_title) next()
         }
         compose.onNodeWithText(text(R.string.onboarding_start)).performClick()

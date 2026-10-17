@@ -36,7 +36,7 @@ class RecordingFlowTest {
 
         assertTrue(robot.awaitState(RecordingState.Recording))
         assertTrue(robot.awaitBubbleGone())
-        recordForAWhile()
+        recordAMovingScreen()
         e2e.stopRecording()
         assertTrue(robot.awaitState(RecordingState.Idle))
         robot.awaitBubble()
@@ -79,6 +79,8 @@ class RecordingFlowTest {
         assertFalse(robot.hasAction(R.string.overlay_settings_description, SHORT_WAIT_MS))
         robot.openApp()
         assertFalse(robot.isHomeShown(timeoutMs = SHORT_WAIT_MS))
+        // The bubble steps aside while the app flashes by and comes back closed.
+        robot.expandBubble(R.string.overlay_stop_description)
         robot.tapAction(R.string.overlay_stop_description)
         assertTrue(robot.awaitState(RecordingState.Idle))
     }
@@ -120,6 +122,14 @@ class RecordingFlowTest {
 
     private fun useFloatingButton() {
         e2e.configure { it.copy(cleanScreen = false, showOverlay = true) }
+    }
+
+    /** Capture only produces frames when the screen changes, so a clean screen needs something to move. */
+    private fun recordAMovingScreen() {
+        e2e.device.openNotification()
+        recordForAWhile()
+        e2e.shell("cmd statusbar collapse")
+        recordForAWhile()
     }
 
     private fun recordForAWhile() {

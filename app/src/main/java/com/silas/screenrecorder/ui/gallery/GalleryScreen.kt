@@ -59,6 +59,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -146,17 +147,7 @@ fun GalleryScreen(
                 if (state.folderUnavailable) {
                     item { FolderUnavailable(onOpenSettings) }
                 } else if (!state.isLoading && state.recordings.isEmpty()) {
-                    item {
-                        Text(
-                            text =
-                                stringResource(
-                                    if (state.totalCount == 0) R.string.gallery_empty else R.string.gallery_no_results,
-                                ),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 16.dp),
-                        )
-                    }
+                    item { EmptyGallery(hasRecordings = state.totalCount > 0) }
                 }
                 items(state.recordings, key = { it.name }) { recording ->
                     RecordingCard(
@@ -406,7 +397,7 @@ private fun RecordingCard(
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(top = 2.dp),
+                        modifier = Modifier.weight(1f).padding(top = 4.dp),
                     )
                     ItemMenu(
                         onPlay = onPlay,
@@ -456,7 +447,7 @@ private fun Thumbnail(
         modifier =
             Modifier
                 .size(width = 96.dp, height = 72.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(16.dp))
                 .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center,
     ) {
@@ -481,7 +472,7 @@ private fun Thumbnail(
                 modifier =
                     Modifier
                         .align(Alignment.TopStart)
-                        .padding(6.dp)
+                        .padding(8.dp)
                         .size(24.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary),
@@ -504,10 +495,10 @@ private fun Thumbnail(
                 modifier =
                     Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(6.dp)
+                        .padding(8.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(Color.Black.copy(alpha = 0.65f))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
             )
         }
     }
@@ -523,7 +514,7 @@ private fun MetaItem(
             painter = painterResource(iconRes),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
         )
         Spacer(Modifier.width(4.dp))
         Text(
@@ -620,7 +611,7 @@ private fun StorageFooter(state: GalleryUiState) {
                 )
             }
             if (storage != null && storage.totalBytes > 0) {
-                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LinearProgressIndicator(
                         progress = { (state.totalBytes.toFloat() / storage.totalBytes).coerceIn(0f, 1f) },
                         modifier = Modifier.width(112.dp),
@@ -655,3 +646,44 @@ private fun Recording.dateAndTime(): String {
 
 /** Lets a long file name wrap after an underscore instead of in the middle of a word. */
 private fun String.breakableAfterUnderscores(): String = replace("_", "_\u200B")
+
+/** An empty gallery says what will be here and what to do, instead of leaving a blank list. */
+@Composable
+private fun EmptyGallery(hasRecordings: Boolean) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier =
+                Modifier
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_video_library),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(40.dp),
+            )
+        }
+        Spacer(Modifier.size(8.dp))
+        Text(
+            text = stringResource(if (hasRecordings) R.string.gallery_no_results else R.string.gallery_empty),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        if (!hasRecordings) {
+            Text(
+                text = stringResource(R.string.gallery_empty_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}

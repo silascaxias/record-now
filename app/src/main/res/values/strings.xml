@@ -71,6 +71,7 @@
     <!-- Gallery -->
     <string name="gallery_title">Minhas gravações</string>
     <string name="gallery_subtitle">Gerencie seus vídeos gravados no dispositivo.</string>
+    <string name="gallery_empty_hint">As gravações que você fizer aparecem aqui.</string>
     <string name="gallery_empty">Nenhuma gravação salva.</string>
     <string name="gallery_no_results">Nenhuma gravação encontrada.</string>
     <string name="gallery_back">Voltar</string>

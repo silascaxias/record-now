@@ -71,6 +71,7 @@
     <!-- Gallery -->
     <string name="gallery_title">My recordings</string>
     <string name="gallery_subtitle">Manage the videos recorded on your device.</string>
+    <string name="gallery_empty_hint">The recordings you make will show up here.</string>
     <string name="gallery_empty">No saved recordings.</string>
     <string name="gallery_no_results">No recordings found.</string>
     <string name="gallery_back">Back</string>

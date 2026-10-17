@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,7 +73,18 @@ fun HomeScreen(
     var audioExpanded by rememberSaveable { mutableStateOf(false) }
     var extrasExpanded by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            HomeActions(
+                state = state,
+                onStart = onStart,
+                onStop = onStop,
+                onOpenGallery = onOpenGallery,
+            )
+        },
+    ) { padding ->
         Column(
             modifier =
                 Modifier
@@ -121,7 +133,23 @@ fun HomeScreen(
                 expanded = extrasExpanded,
                 onExpandedChange = { extrasExpanded = it },
             )
+        }
+    }
+}
 
+/** The actions stay at the bottom, where the thumb reaches them, while the options scroll above. */
+@Composable
+private fun HomeActions(
+    state: HomeUiState,
+    onStart: () -> Unit,
+    onStop: () -> Unit,
+    onOpenGallery: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             state.recordingState.statusRes()?.let { status ->
                 Text(
                     text = stringResource(status),
@@ -282,7 +310,7 @@ private fun QualityOption(
         border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -292,7 +320,7 @@ private fun QualityOption(
                         imageVector = Icons.Filled.Check,
                         contentDescription = null,
                         tint = colors.secondaryContainer,
-                        modifier = Modifier.padding(6.dp),
+                        modifier = Modifier.padding(4.dp),
                     )
                 }
                 Spacer(Modifier.width(8.dp))

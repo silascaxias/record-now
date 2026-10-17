@@ -72,6 +72,7 @@
     <!-- Gallery -->
     <string name="gallery_title">Mis grabaciones</string>
     <string name="gallery_subtitle">Administra tus videos grabados en el dispositivo.</string>
+    <string name="gallery_empty_hint">Las grabaciones que hagas aparecerán aquí.</string>
     <string name="gallery_empty">No hay grabaciones guardadas.</string>
     <string name="gallery_no_results">No se encontraron grabaciones.</string>
     <string name="gallery_back">Volver</string>

@@ -2,6 +2,7 @@ package com.silas.screenrecorder.ui.gallery
 
 import android.text.format.Formatter
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -77,6 +79,11 @@ fun GalleryScreen(
     onTrim: (Recording) -> Unit,
     onShare: (Recording) -> Unit,
     onDelete: (Recording) -> Unit,
+    onToggleSelection: (Recording) -> Unit,
+    onSelectAll: () -> Unit,
+    onClearSelection: () -> Unit,
+    onShareSelected: () -> Unit,
+    onDeleteSelected: () -> Unit,
     onDeleteFailureShown: () -> Unit,
     onQueryChange: (String) -> Unit,
     onSortChange: (RecordingSort) -> Unit,
@@ -88,6 +95,9 @@ fun GalleryScreen(
     // The name, not the Recording, so the open dialog survives a configuration change.
     var confirmDeleteFor by rememberSaveable { mutableStateOf<String?>(null) }
     var searching by rememberSaveable { mutableStateOf(state.query.isNotEmpty()) }
+    var confirmDeleteSelected by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(enabled = state.isSelecting, onBack = onClearSelection)
 
     LifecycleResumeEffect(Unit) {
         onResume()
@@ -102,22 +112,32 @@ fun GalleryScreen(
 
     Scaffold(modifier = modifier, containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            GalleryTopBar(
-                searching = searching,
-                query = state.query,
-                sort = state.sort,
-                onBack = {
-                    if (searching) {
-                        searching = false
-                        onQueryChange("")
-                    } else {
-                        onBack()
-                    }
-                },
-                onSearch = { searching = true },
-                onQueryChange = onQueryChange,
-                onSortChange = onSortChange,
-            )
+            if (state.isSelecting) {
+                SelectionTopBar(
+                    count = state.selected.size,
+                    onClose = onClearSelection,
+                    onSelectAll = onSelectAll,
+                    onShare = onShareSelected,
+                    onDelete = { confirmDeleteSelected = true },
+                )
+            } else {
+                GalleryTopBar(
+                    searching = searching,
+                    query = state.query,
+                    sort = state.sort,
+                    onBack = {
+                        if (searching) {
+                            searching = false
+                            onQueryChange("")
+                        } else {
+                            onBack()
+                        }
+                    },
+                    onSearch = { searching = true },
+                    onQueryChange = onQueryChange,
+                    onSortChange = onSortChange,
+                )
+            }
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
@@ -142,10 +162,14 @@ fun GalleryScreen(
                     RecordingCard(
                         recording = recording,
                         loadPreview = loadPreview,
+                        selected = recording.name in state.selected,
+                        onClick = { if (state.isSelecting) onToggleSelection(recording) else onPlay(recording) },
+                        onLongClick = { onToggleSelection(recording) },
                         onPlay = { onPlay(recording) },
                         onTrim = { onTrim(recording) },
                         onShare = { onShare(recording) },
                         onDelete = { confirmDeleteFor = recording.name },
+                        onSelect = { onToggleSelection(recording) },
                     )
                 }
                 if (state.totalCount > 0) {
@@ -153,6 +177,36 @@ fun GalleryScreen(
                 }
             }
         }
+    }
+
+    if (confirmDeleteSelected && state.isSelecting) {
+        val count = state.selected.size
+        val size = state.recordings.filter { it.name in state.selected }.sumOf { it.sizeBytes }
+        AlertDialog(
+            onDismissRequest = { confirmDeleteSelected = false },
+            title = { Text(pluralStringResource(R.plurals.gallery_delete_selected_title, count, count)) },
+            text = {
+                Text(
+                    stringResource(
+                        R.string.gallery_delete_selected_message,
+                        Formatter.formatShortFileSize(context, size),
+                    ),
+                )
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { confirmDeleteSelected = false },
+                ) { Text(stringResource(R.string.gallery_cancel)) }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDeleteSelected = false
+                    onDeleteSelected()
+                }) {
+                    Text(stringResource(R.string.gallery_delete))
+                }
+            },
+        )
     }
 
     state.recordings.firstOrNull { it.name == confirmDeleteFor }?.let { recording ->
@@ -257,6 +311,37 @@ private fun GalleryTopBar(
 }
 
 @Composable
+private fun SelectionTopBar(
+    count: Int,
+    onClose: () -> Unit,
+    onSelectAll: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onClose) {
+            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.gallery_clear_selection))
+        }
+        Text(
+            text = pluralStringResource(R.plurals.gallery_selected_count, count, count),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+        )
+        TextButton(onClick = onSelectAll) { Text(stringResource(R.string.gallery_select_all)) }
+        IconButton(onClick = onShare) {
+            Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.gallery_share))
+        }
+        IconButton(onClick = onDelete) {
+            Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.gallery_delete))
+        }
+    }
+}
+
+@Composable
 private fun SortMenu(
     sort: RecordingSort,
     onSortChange: (RecordingSort) -> Unit,
@@ -292,16 +377,27 @@ private fun SortMenu(
 private fun RecordingCard(
     recording: Recording,
     loadPreview: suspend (Recording) -> RecordingPreview,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onPlay: () -> Unit,
     onTrim: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onSelect: () -> Unit,
 ) {
     val context = LocalContext.current
     val metadata = recording.metadata
-    AppCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp, onClick = onPlay) {
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 20.dp,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        containerColor =
+            if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+    ) {
         Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Thumbnail(recording, loadPreview)
+            Thumbnail(recording, loadPreview, selected)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Text(
@@ -312,7 +408,13 @@ private fun RecordingCard(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(top = 2.dp),
                     )
-                    ItemMenu(onPlay = onPlay, onTrim = onTrim, onShare = onShare, onDelete = onDelete)
+                    ItemMenu(
+                        onPlay = onPlay,
+                        onTrim = onTrim,
+                        onShare = onShare,
+                        onDelete = onDelete,
+                        onSelect = onSelect,
+                    )
                 }
                 Text(
                     text = recording.dateAndTime(),
@@ -345,6 +447,7 @@ private fun RecordingCard(
 private fun Thumbnail(
     recording: Recording,
     loadPreview: suspend (Recording) -> RecordingPreview,
+    selected: Boolean,
 ) {
     val preview by produceState<RecordingPreview?>(null, recording.name, recording.lastModified, recording.sizeBytes) {
         value = loadPreview(recording)
@@ -372,6 +475,25 @@ private fun Thumbnail(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(32.dp),
             )
+        }
+        if (selected) {
+            Box(
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(6.dp)
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
         }
         val duration = preview?.durationMillis ?: 0L
         if (duration > 0) {
@@ -418,6 +540,7 @@ private fun ItemMenu(
     onTrim: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
+    onSelect: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -444,6 +567,13 @@ private fun ItemMenu(
                 onClick = {
                     expanded = false
                     onShare()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.gallery_select)) },
+                onClick = {
+                    expanded = false
+                    onSelect()
                 },
             )
             DropdownMenuItem(

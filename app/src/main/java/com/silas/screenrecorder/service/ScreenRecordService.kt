@@ -22,6 +22,7 @@ import com.silas.screenrecorder.recording.CaptureSizeCalculator
 import com.silas.screenrecorder.recording.RecorderEngine
 import com.silas.screenrecorder.recording.RecordingConfig
 import com.silas.screenrecorder.recording.VideoQuality
+import com.silas.screenrecorder.ui.result.RecordingResultActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -293,23 +294,31 @@ class ScreenRecordService : Service() {
         scope.launch {
             // Let the copy finish even if the service is being torn down: the file is the whole recording.
             val outcome = withContext(NonCancellable) { recordings.publish(output, metadata) }
-            finish(
-                when (outcome) {
-                    is PublishOutcome.Saved -> getString(R.string.toast_recording_saved, outcome.name)
-                    is PublishOutcome.SavedInDefaultFolder ->
-                        getString(
-                            R.string.toast_saved_in_default_folder,
-                            outcome.name,
-                        )
-                    PublishOutcome.NotSaved -> getString(R.string.toast_not_saved)
-                },
-            )
+            when (outcome) {
+                is PublishOutcome.Saved ->
+                    finish(getString(R.string.toast_recording_saved, outcome.name), savedName = outcome.name)
+                is PublishOutcome.SavedInDefaultFolder ->
+                    finish(getString(R.string.toast_saved_in_default_folder, outcome.name), savedName = outcome.name)
+                PublishOutcome.NotSaved -> finish(getString(R.string.toast_not_saved))
+            }
         }
     }
 
-    private fun finish(message: String) {
+    /**
+     * A stored recording is announced in a dialog that offers to keep or delete it, but only where an activity may be
+     * opened from here (the overlay permission allows it); everywhere else a toast does the job, as a recording is
+     * never lost for want of an answer.
+     */
+    private fun finish(
+        message: String,
+        savedName: String? = null,
+    ) {
         RecordingStateHolder.update(RecordingState.Idle)
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        if (savedName != null && Settings.canDrawOverlays(this)) {
+            startActivity(RecordingResultActivity.intent(this, savedName, message))
+        } else {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        }
         removeForeground()
         stopSelf()
     }

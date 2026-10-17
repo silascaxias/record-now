@@ -29,7 +29,11 @@ data class GalleryUiState(
     val sort: RecordingSort = RecordingSort.Newest,
     val isLoading: Boolean = true,
     val deleteFailed: Boolean = false,
-)
+    /** Names of the recordings picked for a group action; empty when no selection is under way. */
+    val selected: Set<String> = emptySet(),
+) {
+    val isSelecting: Boolean get() = selected.isNotEmpty()
+}
 
 class GalleryViewModel(
     private val repository: RecordingsRepository,
@@ -45,9 +49,10 @@ class GalleryViewModel(
     private val query = MutableStateFlow("")
     private val sort = MutableStateFlow(RecordingSort.Newest)
     private val deleteFailed = MutableStateFlow(false)
+    private val selection = MutableStateFlow<Set<String>>(emptySet())
 
     val uiState: StateFlow<GalleryUiState> =
-        combine(loaded, query, sort, deleteFailed) { loaded, query, sort, failed ->
+        combine(loaded, query, sort, deleteFailed, selection) { loaded, query, sort, failed, picked ->
             val all = loaded?.recordings.orEmpty()
             GalleryUiState(
                 recordings = all.search(query).sortedWith(sort),
@@ -59,6 +64,7 @@ class GalleryViewModel(
                 sort = sort,
                 isLoading = loaded == null,
                 deleteFailed = failed,
+                selected = picked.intersect(all.map { it.name }.toSet()),
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, GalleryUiState())
 
@@ -73,6 +79,25 @@ class GalleryViewModel(
             deleteFailed.value = !deleted
         }
     }
+
+    /** Deletes every selected recording, loads the list once at the end and leaves the selection. */
+    fun deleteSelected() {
+        viewModelScope.launch {
+            val picked = selection.value
+            val doomed = loaded.value?.recordings.orEmpty().filter { it.name in picked }
+            val failures = doomed.count { !repository.delete(it) }
+            selection.value = emptySet()
+            load()
+            deleteFailed.value = failures > 0
+        }
+    }
+
+    fun onToggleSelection(name: String) = selection.update { if (name in it) it - name else it + name }
+
+    /** Picks what is on screen, so a search followed by "all" only takes what matched. */
+    fun onSelectAll() = selection.update { uiState.value.recordings.map { it.name }.toSet() }
+
+    fun onClearSelection() = selection.update { emptySet() }
 
     suspend fun preview(recording: Recording): RecordingPreview = previews.load(recording)
 

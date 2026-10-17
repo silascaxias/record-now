@@ -1,0 +1,14 @@
+<resources>
+    <string name="gallery_select">Select</string>
+    <string name="gallery_select_all">All</string>
+    <string name="gallery_clear_selection">Leave selection</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <plurals name="gallery_delete_selected_title">
+        <item quantity="one">Delete %d recording?</item>
+        <item quantity="other">Delete %d recordings?</item>
+    </plurals>
+    <string name="gallery_delete_selected_message">The selected recordings (%1$s) will be deleted from the device.</string>
+</resources>

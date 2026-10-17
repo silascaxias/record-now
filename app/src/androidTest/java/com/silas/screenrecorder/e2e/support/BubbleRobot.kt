@@ -96,6 +96,14 @@ class BubbleRobot(
     fun isHomeShown(timeoutMs: Long = UI_TIMEOUT_MS): Boolean =
         device.wait(Until.hasObject(By.text(context.getString(R.string.home_start))), timeoutMs)
 
+    /** The dialog that follows a recording; it keeps the bubble away until it is answered. */
+    fun saveFromResultDialog() {
+        val save =
+            device.wait(Until.findObject(By.text(context.getString(R.string.result_dialog_save))), UI_TIMEOUT_MS)
+                ?: error("The dialog at the end of the recording did not appear")
+        save.click()
+    }
+
     fun hasNotificationTitle(
         @StringRes title: Int,
     ): Boolean {

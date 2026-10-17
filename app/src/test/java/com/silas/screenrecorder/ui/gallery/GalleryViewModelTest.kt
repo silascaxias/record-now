@@ -173,4 +173,96 @@ class GalleryViewModelTest {
             val storage = viewModel.uiState.value.storage
             assertTrue(storage != null && storage.totalBytes > 0)
         }
+
+    @Test
+    fun `toggling a recording adds it to the selection and a second toggle removes it`() =
+        runTest(mainRule.dispatcher) {
+            video("a.mp4", 1_000_000)
+            video("b.mp4", 2_000_000)
+            viewModel.refresh()
+
+            viewModel.onToggleSelection("a.mp4")
+            assertEquals(setOf("a.mp4"), viewModel.uiState.value.selected)
+            assertTrue(viewModel.uiState.value.isSelecting)
+
+            viewModel.onToggleSelection("a.mp4")
+            assertTrue(viewModel.uiState.value.selected.isEmpty())
+            assertFalse(viewModel.uiState.value.isSelecting)
+        }
+
+    @Test
+    fun `selecting all only takes what matches the search`() =
+        runTest(mainRule.dispatcher) {
+            video("Gravação_a.mp4", 1_000_000)
+            video("Gravação_b.mp4", 2_000_000)
+            video("Gravação_b2.mp4", 3_000_000)
+            viewModel.refresh()
+            viewModel.onQueryChange("_b")
+
+            viewModel.onSelectAll()
+
+            assertEquals(setOf("Gravação_b.mp4", "Gravação_b2.mp4"), viewModel.uiState.value.selected)
+        }
+
+    @Test
+    fun `clearing the selection leaves nothing picked`() =
+        runTest(mainRule.dispatcher) {
+            video("a.mp4", 1_000_000)
+            viewModel.refresh()
+            viewModel.onSelectAll()
+
+            viewModel.onClearSelection()
+
+            assertTrue(viewModel.uiState.value.selected.isEmpty())
+        }
+
+    @Test
+    fun `deleting the selection removes every picked file and ends the selection`() =
+        runTest(mainRule.dispatcher) {
+            val first = video("first.mp4", 1_000_000)
+            val second = video("second.mp4", 2_000_000)
+            val kept = video("kept.mp4", 3_000_000)
+            viewModel.refresh()
+            viewModel.onToggleSelection("first.mp4")
+            viewModel.onToggleSelection("second.mp4")
+
+            viewModel.deleteSelected()
+
+            assertFalse(first.exists())
+            assertFalse(second.exists())
+            assertTrue(kept.exists())
+            assertEquals(listOf("kept.mp4"), viewModel.uiState.value.recordings.map { it.name })
+            assertTrue(viewModel.uiState.value.selected.isEmpty())
+            assertFalse(viewModel.uiState.value.deleteFailed)
+        }
+
+    @Test
+    fun `a failure while deleting several is reported and the others are still deleted`() =
+        runTest(mainRule.dispatcher) {
+            val ghost = video("ghost.mp4", 1_000_000)
+            val real = video("real.mp4", 2_000_000)
+            viewModel.refresh()
+            viewModel.onSelectAll()
+            ghost.delete()
+
+            viewModel.deleteSelected()
+
+            assertFalse(real.exists())
+            assertTrue(viewModel.uiState.value.deleteFailed)
+            assertTrue(viewModel.uiState.value.selected.isEmpty())
+        }
+
+    @Test
+    fun `a recording that disappears leaves the selection`() =
+        runTest(mainRule.dispatcher) {
+            val gone = video("gone.mp4", 1_000_000)
+            video("here.mp4", 2_000_000)
+            viewModel.refresh()
+            viewModel.onSelectAll()
+
+            gone.delete()
+            viewModel.refresh()
+
+            assertEquals(setOf("here.mp4"), viewModel.uiState.value.selected)
+        }
 }

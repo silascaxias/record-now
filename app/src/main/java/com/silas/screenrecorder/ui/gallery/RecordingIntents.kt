@@ -29,3 +29,18 @@ internal fun Context.shareRecording(recording: Recording) {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     startActivity(Intent.createChooser(intent, getString(R.string.gallery_share_chooser)))
 }
+
+/** One recording goes as a single stream; several go together in one message. */
+internal fun Context.shareRecordings(recordings: List<Recording>) {
+    if (recordings.size == 1) {
+        shareRecording(recordings.single())
+        return
+    }
+    val uris = ArrayList(recordings.map { it.contentUri() })
+    val intent =
+        Intent(Intent.ACTION_SEND_MULTIPLE)
+            .setType(RecordingProvider.MIME_TYPE)
+            .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    startActivity(Intent.createChooser(intent, getString(R.string.gallery_share_chooser)))
+}

@@ -1,0 +1,16 @@
+<resources>
+    <string name="gallery_select">Seleccionar</string>
+    <string name="gallery_select_all">Todas</string>
+    <string name="gallery_clear_selection">Salir de la selección</string>
+    <plurals name="gallery_selected_count">
+        <item quantity="one">%d seleccionada</item>
+        <item quantity="many">%d seleccionadas</item>
+        <item quantity="other">%d seleccionadas</item>
+    </plurals>
+    <plurals name="gallery_delete_selected_title">
+        <item quantity="one">¿Eliminar %d grabación?</item>
+        <item quantity="many">¿Eliminar %d grabaciones?</item>
+        <item quantity="other">¿Eliminar %d grabaciones?</item>
+    </plurals>
+    <string name="gallery_delete_selected_message">Las grabaciones seleccionadas (%1$s) se eliminarán del dispositivo.</string>
+</resources>

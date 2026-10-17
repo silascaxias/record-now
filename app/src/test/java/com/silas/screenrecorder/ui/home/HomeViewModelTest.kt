@@ -38,56 +38,23 @@ class HomeViewModelTest {
 
                 assertEquals(VideoQuality.P720, state.quality)
                 assertEquals(AudioMode.NONE, state.audioMode)
-                assertEquals(false, state.cleanScreen)
                 assertEquals(true, state.showOverlay)
                 assertEquals(RecordingState.Idle, state.recordingState)
             }
         }
 
     @Test
-    fun `turning the floating button on turns the clean screen off`() =
+    fun `the floating circle and the clean screen are one choice`() =
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()
             viewModel.uiState.test {
-                awaitItem()
-                viewModel.onCleanScreenChange(true)
-                awaitItem()
+                assertEquals(true, awaitItem().showOverlay)
+
+                viewModel.onOverlayChange(false)
+                assertEquals(false, awaitItem().showOverlay)
 
                 viewModel.onOverlayChange(true)
-
-                val state = awaitItem()
-                assertEquals(true, state.showOverlay)
-                assertEquals(false, state.cleanScreen)
-            }
-        }
-
-    @Test
-    fun `turning the clean screen on hides the floating button`() =
-        runTest(mainRule.dispatcher) {
-            val viewModel = viewModel()
-            viewModel.uiState.test {
-                awaitItem()
-
-                viewModel.onCleanScreenChange(true)
-
-                val state = awaitItem()
-                assertEquals(true, state.cleanScreen)
-                assertEquals(false, state.showOverlay)
-            }
-        }
-
-    @Test
-    fun `the floating button is only shown when the clean screen is off`() =
-        runTest(mainRule.dispatcher) {
-            val viewModel = viewModel()
-            viewModel.uiState.test {
-                assertEquals(true, awaitItem().overlayVisible)
-
-                viewModel.onCleanScreenChange(true)
-                assertEquals(false, awaitItem().overlayVisible)
-
-                viewModel.onOverlayChange(true)
-                assertEquals(true, awaitItem().overlayVisible)
+                assertEquals(true, awaitItem().showOverlay)
             }
         }
 
@@ -118,8 +85,8 @@ class HomeViewModelTest {
                 viewModel.onAudioModeChange(AudioMode.MIC)
                 assertEquals(AudioMode.MIC, awaitItem().audioMode)
 
-                viewModel.onCleanScreenChange(true)
-                assertEquals(true, awaitItem().cleanScreen)
+                viewModel.onOverlayChange(false)
+                assertEquals(false, awaitItem().showOverlay)
             }
         }
 
@@ -186,7 +153,6 @@ class HomeViewModelTest {
                 it.copy(
                     quality = VideoQuality.P1080,
                     audioMode = AudioMode.MIC,
-                    cleanScreen = true,
                     showOverlay = false,
                 )
             }
@@ -196,7 +162,6 @@ class HomeViewModelTest {
 
                 assertEquals(VideoQuality.P1080, state.quality)
                 assertEquals(AudioMode.MIC, state.audioMode)
-                assertEquals(true, state.cleanScreen)
                 assertEquals(false, state.showOverlay)
             }
         }
@@ -222,7 +187,7 @@ class HomeViewModelTest {
 
                 viewModel.onQualityChange(VideoQuality.P1080)
                 viewModel.onAudioModeChange(AudioMode.MIC)
-                viewModel.onCleanScreenChange(true)
+                viewModel.onOverlayChange(false)
                 cancelAndIgnoreRemainingEvents()
             }
 
@@ -230,6 +195,5 @@ class HomeViewModelTest {
             assertEquals(VideoQuality.P1080, saved.quality)
             assertEquals(AudioMode.MIC, saved.audioMode)
             assertEquals(false, saved.showOverlay)
-            assertEquals(true, saved.cleanScreen)
         }
 }

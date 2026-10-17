@@ -1,4 +1,4 @@
 <resources>
-    <string name="home_choose_content">Gravar apenas um app</string>
+    <string name="home_choose_content">Escolher um app ou a tela inteira</string>
     <string name="home_choose_content_description">Antes de gravar, o Android pergunta se você quer gravar a tela inteira ou só um app.</string>
 </resources>

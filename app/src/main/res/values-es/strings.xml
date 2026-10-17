@@ -9,11 +9,13 @@
     <string name="home_quality_subtitle">Elige la resolución del video.</string>
     <string name="home_audio">Audio</string>
     <string name="home_audio_subtitle">Elige la fuente de audio de la grabación.</string>
-    <string name="home_extras">Ajustes adicionales</string>
+    <string name="home_controls_title">Controles durante la grabación</string>
+    <string name="home_controls_overlay">Círculo flotante</string>
+    <string name="home_target_title">Qué grabar</string>
+    <string name="home_target_screen">Pantalla completa</string>
+    <string name="home_target_screen_description">Graba todo lo que aparece en la pantalla.</string>
     <string name="home_clean_screen">Pantalla limpia</string>
     <string name="home_clean_screen_description">No aparece nada sobre el video. Pausa y detén desde la notificación.</string>
-    <string name="home_extras_subtitle">Pantalla limpia y botón flotante.</string>
-    <string name="home_overlay">Mantener el círculo flotante al grabar</string>
     <string name="home_overlay_description">El círculo sigue en pantalla durante la grabación, para pausar y detener. Aparece en el video.</string>
     <string name="home_start">Iniciar grabación</string>
     <string name="home_stop">Detener grabación actual</string>

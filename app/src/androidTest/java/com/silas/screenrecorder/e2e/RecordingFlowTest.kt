@@ -29,7 +29,7 @@ class RecordingFlowTest {
 
     @Test
     fun a_clean_screen_recording_hides_the_bubble_and_saves_a_video() {
-        e2e.configure { it.copy(cleanScreen = true, showOverlay = false) }
+        e2e.configure { it.copy(showOverlay = false) }
         openBubble()
 
         robot.startRecordingFromBubble()
@@ -121,7 +121,7 @@ class RecordingFlowTest {
     }
 
     private fun useFloatingButton() {
-        e2e.configure { it.copy(cleanScreen = false, showOverlay = true) }
+        e2e.configure { it.copy(showOverlay = true) }
     }
 
     /** Capture only produces frames when the screen changes, so a clean screen needs something to move. */

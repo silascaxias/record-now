@@ -16,7 +16,7 @@ fun HomeUiState.toRecordingOptions() =
     RecordingOptions(
         quality = quality,
         audioMode = audioMode,
-        overlayVisible = overlayVisible,
+        overlayVisible = showOverlay,
         chooseContent = chooseContent,
     )
 
@@ -25,6 +25,6 @@ fun AppSettings.toRecordingOptions() =
     RecordingOptions(
         quality = quality,
         audioMode = audioMode,
-        overlayVisible = showOverlay && !cleanScreen,
+        overlayVisible = showOverlay,
         chooseContent = chooseContent,
     )

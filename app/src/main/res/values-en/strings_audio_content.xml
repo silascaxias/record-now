@@ -1,4 +1,4 @@
 <resources>
-    <string name="home_choose_content">Record a single app</string>
+    <string name="home_choose_content">Choose an app or the entire screen</string>
     <string name="home_choose_content_description">Before recording, Android asks whether you want to record the entire screen or just one app.</string>
 </resources>

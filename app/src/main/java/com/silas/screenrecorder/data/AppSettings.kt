@@ -21,7 +21,7 @@ enum class ThemeMode {
 data class AppSettings(
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.NONE,
-    val cleanScreen: Boolean = false,
+    /** Keeps the floating circle on screen while recording; off is a clean screen, with the controls in the notification. */
     val showOverlay: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.System,
     /** Seconds to wait before recording starts; one of [COUNTDOWN_OPTIONS]. */

@@ -20,11 +20,10 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.DEVICE,
+    /** The floating circle stays on screen while recording; off is a clean screen, with the controls in the notification. */
     val showOverlay: Boolean = true,
     /** Android 14+: the system asks whether to record the whole screen or a single app. */
     val chooseContent: Boolean = false,
-    /** Nothing is drawn over the screen; pause and stop live only in the notification. */
-    val cleanScreen: Boolean = false,
     val recordingState: RecordingState = RecordingState.Idle,
     val audioModes: List<AudioMode> = listOf(AudioMode.NONE, AudioMode.MIC),
 ) {
@@ -33,8 +32,6 @@ data class HomeUiState(
     /** Saving is busy but there is nothing left to stop. */
     val canStop: Boolean get() = isRecording && recordingState != RecordingState.Saving
 
-    /** The floating button exists only when the user asked for it and the screen is not clean. */
-    val overlayVisible: Boolean get() = showOverlay && !cleanScreen
 }
 
 class HomeViewModel(
@@ -61,18 +58,10 @@ class HomeViewModel(
 
     fun onAudioModeChange(mode: AudioMode) = change { it.copy(audioMode = mode) }
 
-    /** A floating button and a clean screen contradict each other, so turning one on turns the other off. */
-    fun onOverlayChange(show: Boolean) =
-        change {
-            it.copy(showOverlay = show, cleanScreen = if (show) false else it.cleanScreen)
-        }
+    fun onOverlayChange(show: Boolean) = change { it.copy(showOverlay = show) }
 
     fun onChooseContentChange(value: Boolean) = change { it.copy(chooseContent = value) }
 
-    fun onCleanScreenChange(enabled: Boolean) =
-        change {
-            it.copy(cleanScreen = enabled, showOverlay = if (enabled) false else it.showOverlay)
-        }
 
     private fun change(transform: (HomeUiState) -> HomeUiState) {
         touched = true
@@ -87,7 +76,6 @@ class HomeViewModel(
             it.copy(
                 quality = saved.quality,
                 audioMode = saved.audioMode.takeIf { mode -> mode in audioModes } ?: AudioMode.NONE,
-                cleanScreen = saved.cleanScreen,
                 showOverlay = saved.showOverlay,
                 chooseContent = saved.chooseContent,
             )
@@ -100,7 +88,6 @@ class HomeViewModel(
                 current.copy(
                     quality = choices.quality,
                     audioMode = choices.audioMode,
-                    cleanScreen = choices.cleanScreen,
                     showOverlay = choices.showOverlay,
                     chooseContent = choices.chooseContent,
                 )

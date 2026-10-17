@@ -1,5 +1,6 @@
 package com.silas.screenrecorder.data
 
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.silas.screenrecorder.recording.AudioMode
@@ -29,7 +30,6 @@ class SettingsRepositoryTest {
             assertEquals(AppSettings(), settings)
             assertEquals(VideoQuality.P720, settings.quality)
             assertEquals(AudioMode.NONE, settings.audioMode)
-            assertEquals(false, settings.cleanScreen)
             assertEquals(true, settings.showOverlay)
             assertEquals(ThemeMode.System, settings.themeMode)
             assertEquals(0, settings.countdownSeconds)
@@ -47,7 +47,6 @@ class SettingsRepositoryTest {
                 AppSettings(
                     quality = VideoQuality.NATIVE,
                     audioMode = AudioMode.DEVICE,
-                    cleanScreen = true,
                     showOverlay = false,
                     themeMode = ThemeMode.Dark,
                     countdownSeconds = 5,
@@ -74,6 +73,36 @@ class SettingsRepositoryTest {
             assertEquals(VideoQuality.P1080, settings.quality)
             assertEquals(ThemeMode.Light, settings.themeMode)
             assertEquals(3, settings.countdownSeconds)
+        }
+
+    @Test
+    fun `the old pair of switches is read as the circle shows only when it is on and the screen is not clean`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val cleanScreen = booleanPreferencesKey("clean_screen")
+            val showOverlay = booleanPreferencesKey("show_overlay")
+            val cases = listOf(Triple(true, true, false), Triple(false, true, true), Triple(false, false, false))
+
+            for ((clean, circle, expected) in cases) {
+                val store = newStore()
+                store.edit {
+                    it[cleanScreen] = clean
+                    it[showOverlay] = circle
+                }
+
+                assertEquals(expected, SettingsRepository(store).settings.first().showOverlay)
+            }
+        }
+
+    @Test
+    fun `the circle is kept after the old switch is forgotten`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val store = newStore()
+            store.edit { it[booleanPreferencesKey("clean_screen")] = true }
+            val repository = SettingsRepository(store)
+
+            repository.update { it.copy(showOverlay = true) }
+
+            assertEquals(true, repository.settings.first().showOverlay)
         }
 
     @Test

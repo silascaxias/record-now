@@ -16,7 +16,6 @@ class RecordingOptionsTest {
                 quality = VideoQuality.P1080,
                 audioMode = AudioMode.MIC,
                 showOverlay = true,
-                cleanScreen = false,
             )
 
         assertEquals(
@@ -32,7 +31,6 @@ class RecordingOptionsTest {
                 quality = VideoQuality.P1080,
                 audioMode = AudioMode.MIC,
                 showOverlay = true,
-                cleanScreen = false,
             )
 
         assertEquals(
@@ -50,12 +48,11 @@ class RecordingOptionsTest {
 
     @Test
     fun `the overlay is hidden while the screen is clean`() {
-        assertFalse(AppSettings(showOverlay = true, cleanScreen = true).toRecordingOptions().overlayVisible)
+        assertFalse(AppSettings(showOverlay = false).toRecordingOptions().overlayVisible)
     }
 
     @Test
     fun `the overlay needs both the option and a screen that is not clean`() {
-        assertTrue(AppSettings(showOverlay = true, cleanScreen = false).toRecordingOptions().overlayVisible)
-        assertFalse(AppSettings(showOverlay = false, cleanScreen = false).toRecordingOptions().overlayVisible)
+        assertTrue(AppSettings(showOverlay = true).toRecordingOptions().overlayVisible)
     }
 }

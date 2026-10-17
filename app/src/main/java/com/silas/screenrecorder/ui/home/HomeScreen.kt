@@ -52,7 +52,7 @@ import com.silas.screenrecorder.R
 import com.silas.screenrecorder.recording.AudioMode
 import com.silas.screenrecorder.recording.VideoQuality
 import com.silas.screenrecorder.ui.components.ExpandableCard
-import com.silas.screenrecorder.ui.components.SwitchRow
+import com.silas.screenrecorder.ui.components.RadioRow
 
 @Composable
 fun HomeScreen(
@@ -60,7 +60,6 @@ fun HomeScreen(
     onQualityChange: (VideoQuality) -> Unit,
     onAudioModeChange: (AudioMode) -> Unit,
     onOverlayChange: (Boolean) -> Unit,
-    onCleanScreenChange: (Boolean) -> Unit,
     onChooseContentChange: (Boolean) -> Unit,
     onStart: () -> Unit,
     onStop: () -> Unit,
@@ -72,7 +71,8 @@ fun HomeScreen(
     // launch starts with the cards closed.
     var qualityExpanded by rememberSaveable { mutableStateOf(false) }
     var audioExpanded by rememberSaveable { mutableStateOf(false) }
-    var extrasExpanded by rememberSaveable { mutableStateOf(false) }
+    var controlsExpanded by rememberSaveable { mutableStateOf(false) }
+    var targetExpanded by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -124,16 +124,20 @@ fun HomeScreen(
 
             QualityCard(state.quality, onQualityChange, qualityExpanded) { qualityExpanded = it }
             AudioCard(state.audioModes, state.audioMode, onAudioModeChange, audioExpanded) { audioExpanded = it }
-            ExtrasCard(
-                cleanScreen = state.cleanScreen,
-                onCleanScreenChange = onCleanScreenChange,
+            RecordingControlsCard(
                 showOverlay = state.showOverlay,
                 onOverlayChange = onOverlayChange,
-                chooseContent = state.chooseContent,
-                onChooseContentChange = onChooseContentChange,
-                expanded = extrasExpanded,
-                onExpandedChange = { extrasExpanded = it },
+                expanded = controlsExpanded,
+                onExpandedChange = { controlsExpanded = it },
             )
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                CaptureTargetCard(
+                    chooseContent = state.chooseContent,
+                    onChooseContentChange = onChooseContentChange,
+                    expanded = targetExpanded,
+                    onExpandedChange = { targetExpanded = it },
+                )
+            }
         }
     }
 }
@@ -414,45 +418,65 @@ private fun AudioOption(
 }
 
 @Composable
-private fun ExtrasCard(
-    cleanScreen: Boolean,
-    onCleanScreenChange: (Boolean) -> Unit,
+private fun RecordingControlsCard(
     showOverlay: Boolean,
     onOverlayChange: (Boolean) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+) {
+    ExpandableCard(
+        icon = { HeaderIcon(R.drawable.ic_settings) },
+        title = stringResource(R.string.home_controls_title),
+        subtitle = stringResource(if (showOverlay) R.string.home_controls_overlay else R.string.home_clean_screen),
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.selectableGroup()) {
+            RadioRow(
+                title = stringResource(R.string.home_controls_overlay),
+                description = stringResource(R.string.home_overlay_description),
+                selected = showOverlay,
+                onClick = { onOverlayChange(true) },
+            )
+            RadioRow(
+                title = stringResource(R.string.home_clean_screen),
+                description = stringResource(R.string.home_clean_screen_description),
+                selected = !showOverlay,
+                onClick = { onOverlayChange(false) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CaptureTargetCard(
     chooseContent: Boolean,
     onChooseContentChange: (Boolean) -> Unit,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
 ) {
     ExpandableCard(
-        icon = { HeaderIcon(R.drawable.ic_settings) },
-        title = stringResource(R.string.home_extras),
-        subtitle = stringResource(R.string.home_extras_subtitle),
+        icon = { HeaderIcon(R.drawable.ic_monitor) },
+        title = stringResource(R.string.home_target_title),
+        subtitle = stringResource(if (chooseContent) R.string.home_choose_content else R.string.home_target_screen),
         expanded = expanded,
         onExpandedChange = onExpandedChange,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SwitchRow(
-                title = stringResource(R.string.home_clean_screen),
-                description = stringResource(R.string.home_clean_screen_description),
-                checked = cleanScreen,
-                onCheckedChange = onCleanScreenChange,
+        Column(modifier = Modifier.selectableGroup()) {
+            RadioRow(
+                title = stringResource(R.string.home_target_screen),
+                description = stringResource(R.string.home_target_screen_description),
+                selected = !chooseContent,
+                onClick = { onChooseContentChange(false) },
             )
-            SwitchRow(
-                title = stringResource(R.string.home_overlay),
-                description = stringResource(R.string.home_overlay_description),
-                checked = showOverlay,
-                onCheckedChange = onOverlayChange,
+            RadioRow(
+                title = stringResource(R.string.home_choose_content),
+                description = stringResource(R.string.home_choose_content_description),
+                selected = chooseContent,
+                onClick = { onChooseContentChange(true) },
             )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                SwitchRow(
-                    title = stringResource(R.string.home_choose_content),
-                    description = stringResource(R.string.home_choose_content_description),
-                    checked = chooseContent,
-                    onCheckedChange = onChooseContentChange,
-                )
-            }
         }
     }
 }

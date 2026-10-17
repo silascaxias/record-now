@@ -140,7 +140,6 @@ class MainActivity : ComponentActivity() {
                     onQualityChange = viewModel::onQualityChange,
                     onAudioModeChange = viewModel::onAudioModeChange,
                     onOverlayChange = viewModel::onOverlayChange,
-                    onCleanScreenChange = viewModel::onCleanScreenChange,
                     onChooseContentChange = viewModel::onChooseContentChange,
                     onStart = starter::start,
                     onStop = starter::stop,

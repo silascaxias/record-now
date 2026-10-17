@@ -34,8 +34,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         return AppSettings(
             quality = this[QUALITY].toEnum() ?: defaults.quality,
             audioMode = this[AUDIO_MODE].toEnum() ?: defaults.audioMode,
-            cleanScreen = this[CLEAN_SCREEN] ?: defaults.cleanScreen,
-            showOverlay = this[SHOW_OVERLAY] ?: defaults.showOverlay,
+            showOverlay = showOverlay(defaults.showOverlay),
             themeMode = this[THEME_MODE].toEnum() ?: defaults.themeMode,
             countdownSeconds =
                 this[COUNTDOWN_SECONDS]?.takeIf { it in AppSettings.COUNTDOWN_OPTIONS }
@@ -49,10 +48,15 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         )
     }
 
+    /** Reads the old pair of switches the way the app used them: the circle shows only when it is on and the screen is not clean. */
+    private fun Preferences.showOverlay(default: Boolean): Boolean {
+        val cleanScreen = this[LEGACY_CLEAN_SCREEN] ?: return this[SHOW_OVERLAY] ?: default
+        return (this[SHOW_OVERLAY] ?: false) && !cleanScreen
+    }
+
     private fun MutablePreferences.write(settings: AppSettings) {
         this[QUALITY] = settings.quality.name
         this[AUDIO_MODE] = settings.audioMode.name
-        this[CLEAN_SCREEN] = settings.cleanScreen
         this[SHOW_OVERLAY] = settings.showOverlay
         this[THEME_MODE] = settings.themeMode.name
         this[COUNTDOWN_SECONDS] = settings.countdownSeconds
@@ -62,6 +66,7 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         this[STORAGE_LOCATION] = settings.storageLocation.name
         remove(LEGACY_RECORDINGS_FOLDER)
         remove(LEGACY_REMEMBER_CHOICES)
+        remove(LEGACY_CLEAN_SCREEN)
         remove(LEGACY_STOP_ON_LOW_STORAGE)
     }
 
@@ -73,7 +78,8 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         private val LEGACY_REMEMBER_CHOICES = booleanPreferencesKey("remember_choices")
         private val QUALITY = stringPreferencesKey("quality")
         private val AUDIO_MODE = stringPreferencesKey("audio_mode")
-        private val CLEAN_SCREEN = booleanPreferencesKey("clean_screen")
+        /** Used to be a switch of its own, the opposite of the floating circle; it is folded into [SHOW_OVERLAY]. */
+        private val LEGACY_CLEAN_SCREEN = booleanPreferencesKey("clean_screen")
         private val SHOW_OVERLAY = booleanPreferencesKey("show_overlay")
         private val THEME_MODE = stringPreferencesKey("theme_mode")
         private val COUNTDOWN_SECONDS = intPreferencesKey("countdown_seconds")

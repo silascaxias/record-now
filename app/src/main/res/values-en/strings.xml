@@ -9,11 +9,13 @@
     <string name="home_quality_subtitle">Choose the video resolution.</string>
     <string name="home_audio">Audio</string>
     <string name="home_audio_subtitle">Choose the audio source for the recording.</string>
-    <string name="home_extras">Additional settings</string>
+    <string name="home_controls_title">Controls while recording</string>
+    <string name="home_controls_overlay">Floating circle</string>
+    <string name="home_target_title">What to record</string>
+    <string name="home_target_screen">Entire screen</string>
+    <string name="home_target_screen_description">Records everything on the screen.</string>
     <string name="home_clean_screen">Clean screen</string>
     <string name="home_clean_screen_description">Nothing appears over the video. Pause and stop from the notification.</string>
-    <string name="home_extras_subtitle">Clean screen and floating button.</string>
-    <string name="home_overlay">Keep the floating circle while recording</string>
     <string name="home_overlay_description">The circle stays on screen during recording, to pause and stop. It appears in the video.</string>
     <string name="home_start">Start recording</string>
     <string name="home_stop">Stop current recording</string>

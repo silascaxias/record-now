@@ -20,11 +20,11 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.DEVICE,
-    val showOverlay: Boolean = false,
+    val showOverlay: Boolean = true,
     /** Android 14+: the system asks whether to record the whole screen or a single app. */
     val chooseContent: Boolean = false,
     /** Nothing is drawn over the screen; pause and stop live only in the notification. */
-    val cleanScreen: Boolean = true,
+    val cleanScreen: Boolean = false,
     val recordingState: RecordingState = RecordingState.Idle,
     val audioModes: List<AudioMode> = listOf(AudioMode.NONE, AudioMode.MIC),
 ) {

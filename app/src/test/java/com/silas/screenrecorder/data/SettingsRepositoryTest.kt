@@ -29,8 +29,8 @@ class SettingsRepositoryTest {
             assertEquals(AppSettings(), settings)
             assertEquals(VideoQuality.P720, settings.quality)
             assertEquals(AudioMode.NONE, settings.audioMode)
-            assertEquals(true, settings.cleanScreen)
-            assertEquals(false, settings.showOverlay)
+            assertEquals(false, settings.cleanScreen)
+            assertEquals(true, settings.showOverlay)
             assertEquals(ThemeMode.System, settings.themeMode)
             assertEquals(0, settings.countdownSeconds)
             assertEquals(StorageLocation.Public, settings.storageLocation)
@@ -47,8 +47,8 @@ class SettingsRepositoryTest {
                 AppSettings(
                     quality = VideoQuality.NATIVE,
                     audioMode = AudioMode.DEVICE,
-                    cleanScreen = false,
-                    showOverlay = true,
+                    cleanScreen = true,
+                    showOverlay = false,
                     themeMode = ThemeMode.Dark,
                     countdownSeconds = 5,
                     storageLocation = StorageLocation.Private,

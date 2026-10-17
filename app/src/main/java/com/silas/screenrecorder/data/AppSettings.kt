@@ -21,8 +21,8 @@ enum class ThemeMode {
 data class AppSettings(
     val quality: VideoQuality = VideoQuality.P720,
     val audioMode: AudioMode = AudioMode.NONE,
-    val cleanScreen: Boolean = true,
-    val showOverlay: Boolean = false,
+    val cleanScreen: Boolean = false,
+    val showOverlay: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.System,
     /** Seconds to wait before recording starts; one of [COUNTDOWN_OPTIONS]. */
     val countdownSeconds: Int = 0,

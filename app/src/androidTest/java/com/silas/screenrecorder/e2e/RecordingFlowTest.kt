@@ -29,6 +29,7 @@ class RecordingFlowTest {
 
     @Test
     fun a_clean_screen_recording_hides_the_bubble_and_saves_a_video() {
+        e2e.configure { it.copy(cleanScreen = true, showOverlay = false) }
         openBubble()
 
         robot.startRecordingFromBubble()

@@ -31,15 +31,15 @@ class HomeViewModelTest {
     ) = HomeViewModel(recordingState, deviceAudioSupported, settings)
 
     @Test
-    fun `starts with 720p, no audio, a clean screen and nothing recording`() =
+    fun `starts with 720p, no audio, the floating button and nothing recording`() =
         runTest(mainRule.dispatcher) {
             viewModel().uiState.test {
                 val state = awaitItem()
 
                 assertEquals(VideoQuality.P720, state.quality)
                 assertEquals(AudioMode.NONE, state.audioMode)
-                assertEquals(true, state.cleanScreen)
-                assertEquals(false, state.showOverlay)
+                assertEquals(false, state.cleanScreen)
+                assertEquals(true, state.showOverlay)
                 assertEquals(RecordingState.Idle, state.recordingState)
             }
         }
@@ -49,6 +49,8 @@ class HomeViewModelTest {
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()
             viewModel.uiState.test {
+                awaitItem()
+                viewModel.onCleanScreenChange(true)
                 awaitItem()
 
                 viewModel.onOverlayChange(true)
@@ -65,8 +67,6 @@ class HomeViewModelTest {
             val viewModel = viewModel()
             viewModel.uiState.test {
                 awaitItem()
-                viewModel.onOverlayChange(true)
-                awaitItem()
 
                 viewModel.onCleanScreenChange(true)
 
@@ -81,13 +81,13 @@ class HomeViewModelTest {
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()
             viewModel.uiState.test {
-                assertEquals(false, awaitItem().overlayVisible)
-
-                viewModel.onOverlayChange(true)
                 assertEquals(true, awaitItem().overlayVisible)
 
                 viewModel.onCleanScreenChange(true)
                 assertEquals(false, awaitItem().overlayVisible)
+
+                viewModel.onOverlayChange(true)
+                assertEquals(true, awaitItem().overlayVisible)
             }
         }
 
@@ -118,8 +118,8 @@ class HomeViewModelTest {
                 viewModel.onAudioModeChange(AudioMode.MIC)
                 assertEquals(AudioMode.MIC, awaitItem().audioMode)
 
-                viewModel.onOverlayChange(true)
-                assertEquals(true, awaitItem().showOverlay)
+                viewModel.onCleanScreenChange(true)
+                assertEquals(true, awaitItem().cleanScreen)
             }
         }
 
@@ -186,8 +186,8 @@ class HomeViewModelTest {
                 it.copy(
                     quality = VideoQuality.P1080,
                     audioMode = AudioMode.MIC,
-                    cleanScreen = false,
-                    showOverlay = true,
+                    cleanScreen = true,
+                    showOverlay = false,
                 )
             }
 
@@ -196,8 +196,8 @@ class HomeViewModelTest {
 
                 assertEquals(VideoQuality.P1080, state.quality)
                 assertEquals(AudioMode.MIC, state.audioMode)
-                assertEquals(false, state.cleanScreen)
-                assertEquals(true, state.showOverlay)
+                assertEquals(true, state.cleanScreen)
+                assertEquals(false, state.showOverlay)
             }
         }
 
@@ -222,14 +222,14 @@ class HomeViewModelTest {
 
                 viewModel.onQualityChange(VideoQuality.P1080)
                 viewModel.onAudioModeChange(AudioMode.MIC)
-                viewModel.onOverlayChange(true)
+                viewModel.onCleanScreenChange(true)
                 cancelAndIgnoreRemainingEvents()
             }
 
             val saved = settings.settings.first()
             assertEquals(VideoQuality.P1080, saved.quality)
             assertEquals(AudioMode.MIC, saved.audioMode)
-            assertEquals(true, saved.showOverlay)
-            assertEquals(false, saved.cleanScreen)
+            assertEquals(false, saved.showOverlay)
+            assertEquals(true, saved.cleanScreen)
         }
 }

@@ -22,7 +22,6 @@ import com.silas.screenrecorder.recording.CaptureSizeCalculator
 import com.silas.screenrecorder.recording.RecorderEngine
 import com.silas.screenrecorder.recording.RecordingConfig
 import com.silas.screenrecorder.recording.VideoQuality
-import com.silas.screenrecorder.ui.result.RecordingResultActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -40,6 +39,7 @@ import java.io.File
 class ScreenRecordService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val notifications by lazy { RecordingNotifications(this) }
+    private val resultNotification by lazy { RecordingResultNotification(this) }
     private val recordings by lazy { RecordingsRepository.create(this) }
 
     private val settings by lazy { SettingsRepository.create(this) }
@@ -305,20 +305,16 @@ class ScreenRecordService : Service() {
     }
 
     /**
-     * A stored recording is announced in a dialog that offers to keep or delete it, but only where an activity may be
-     * opened from here (the overlay permission allows it); everywhere else a toast does the job, as a recording is
-     * never lost for want of an answer.
+     * A stored recording is announced in a notification that offers to delete it; when the notifications are off a
+     * toast does the job, so the user always learns the outcome.
      */
     private fun finish(
         message: String,
         savedName: String? = null,
     ) {
         RecordingStateHolder.update(RecordingState.Idle)
-        if (savedName != null && Settings.canDrawOverlays(this)) {
-            startActivity(RecordingResultActivity.intent(this, savedName, message))
-        } else {
-            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-        }
+        val announced = savedName != null && resultNotification.post(savedName, message)
+        if (!announced) Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         removeForeground()
         stopSelf()
     }

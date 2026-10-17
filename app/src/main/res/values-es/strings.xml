@@ -46,9 +46,6 @@
     <string name="dialog_headphones_title">Conecta unos auriculares</string>
     <string name="dialog_headphones_message">Para grabar solo el micrófono, conecta unos auriculares. Por el altavoz el sonido de la app entra en la grabación.</string>
     <string name="dialog_ok">OK</string>
-    <string name="result_dialog_title">Grabación finalizada</string>
-    <string name="result_dialog_save">Guardar</string>
-    <string name="result_dialog_delete">Eliminar</string>
     <string name="toast_recording_deleted">Grabación eliminada.</string>
     <string name="toast_headphones_removed">Auriculares quitados: grabación terminada.</string>
 
@@ -121,6 +118,10 @@
     <string name="notification_title_countdown">Comenzando en %1$d…</string>
     <string name="notification_text_countdown">Toca Cancelar para desistir.</string>
     <string name="action_stop">Detener</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="notification_result_title">Grabación guardada</string>
+    <string name="notification_result_channel_name">Grabaciones guardadas</string>
+    <string name="notification_result_channel_description">Avisa que una grabación se guardó, con la opción de eliminarla</string>
     <string name="action_close">Cerrar</string>
 
     <!-- Floating bubble -->

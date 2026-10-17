@@ -38,13 +38,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".ui.result.RecordingResultActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:taskAffinity=""
-            android:theme="@style/AppTheme.Transparent" />
-
-        <activity
             android:name=".ui.home.RecordingLauncherActivity"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -76,6 +69,10 @@
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone"
             android:stopWithTask="false" />
+
+        <receiver
+            android:name=".service.RecordingResultReceiver"
+            android:exported="false" />
 
         <service
             android:name=".service.RecordTileService"

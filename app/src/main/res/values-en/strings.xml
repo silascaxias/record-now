@@ -46,9 +46,6 @@
     <string name="dialog_headphones_title">Connect headphones</string>
     <string name="dialog_headphones_message">To record only the microphone, connect headphones. Through the speaker the sound of the app gets into the recording.</string>
     <string name="dialog_ok">OK</string>
-    <string name="result_dialog_title">Recording finished</string>
-    <string name="result_dialog_save">Save</string>
-    <string name="result_dialog_delete">Delete</string>
     <string name="toast_recording_deleted">Recording deleted.</string>
     <string name="toast_headphones_removed">Headphones removed: recording ended.</string>
 
@@ -119,6 +116,10 @@
     <string name="notification_title_countdown">Starting in %1$d…</string>
     <string name="notification_text_countdown">Tap Cancel to back out.</string>
     <string name="action_stop">Stop</string>
+    <string name="action_delete">Delete</string>
+    <string name="notification_result_title">Recording saved</string>
+    <string name="notification_result_channel_name">Saved recordings</string>
+    <string name="notification_result_channel_description">Tells you a recording was saved, with the option to delete it</string>
     <string name="action_close">Close</string>
 
     <!-- Floating bubble -->

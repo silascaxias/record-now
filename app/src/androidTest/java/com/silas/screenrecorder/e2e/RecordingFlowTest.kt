@@ -39,7 +39,6 @@ class RecordingFlowTest {
         recordForAWhile()
         e2e.stopRecording()
         assertTrue(robot.awaitState(RecordingState.Idle))
-        robot.saveFromResultDialog()
         robot.awaitBubble()
         assertASavedVideo()
     }
@@ -64,7 +63,6 @@ class RecordingFlowTest {
         robot.expandBubble(R.string.overlay_stop_description)
         robot.tapAction(R.string.overlay_stop_description)
         assertTrue(robot.awaitState(RecordingState.Idle))
-        robot.saveFromResultDialog()
         robot.awaitBubble()
         assertASavedVideo()
     }
@@ -83,7 +81,6 @@ class RecordingFlowTest {
         assertFalse(robot.isHomeShown(timeoutMs = SHORT_WAIT_MS))
         robot.tapAction(R.string.overlay_stop_description)
         assertTrue(robot.awaitState(RecordingState.Idle))
-        robot.saveFromResultDialog()
     }
 
     @Test
@@ -114,7 +111,6 @@ class RecordingFlowTest {
         robot.expandBubble(R.string.overlay_stop_description)
         robot.tapAction(R.string.overlay_stop_description)
         assertTrue(robot.awaitState(RecordingState.Idle))
-        robot.saveFromResultDialog()
     }
 
     private fun openBubble() {

@@ -69,19 +69,6 @@ class SettingsViewModelTest {
         }
 
     @Test
-    fun `turning off stopping on low storage is stored and shown`() =
-        runTest(mainRule.dispatcher) {
-            val viewModel = viewModel()
-            viewModel.uiState.test {
-                awaitItem()
-
-                viewModel.onStopOnLowStorageChange(false)
-
-                assertEquals(false, awaitItem().stopOnLowStorage)
-            }
-        }
-
-    @Test
     fun `a chosen storage location is stored and shown`() =
         runTest(mainRule.dispatcher) {
             val viewModel = viewModel()

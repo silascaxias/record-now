@@ -15,12 +15,11 @@ object AutoStopPolicy {
     fun reasonFor(
         recordedMillis: Long,
         limitMinutes: Int,
-        stopOnLowStorage: Boolean,
         freeBytes: Long?,
     ): AutoStopReason? =
         when {
             limitMinutes > 0 && recordedMillis >= limitMinutes * MILLIS_PER_MINUTE -> AutoStopReason.TimeLimit
-            stopOnLowStorage && freeBytes != null && freeBytes < MIN_FREE_BYTES -> AutoStopReason.LowStorage
+            freeBytes != null && freeBytes < MIN_FREE_BYTES -> AutoStopReason.LowStorage
             else -> null
         }
 }

@@ -28,7 +28,6 @@ class SettingsActivity : ComponentActivity() {
                     appVersion = version,
                     onCountdownChange = viewModel::onCountdownChange,
                     onAutoStopChange = viewModel::onAutoStopChange,
-                    onStopOnLowStorageChange = viewModel::onStopOnLowStorageChange,
                     onThemeModeChange = viewModel::onThemeModeChange,
                     onStorageLocationChange = viewModel::onStorageLocationChange,
                     onShowTutorial = { startActivity(Intent(this, OnboardingActivity::class.java)) },

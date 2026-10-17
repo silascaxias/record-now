@@ -44,7 +44,6 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
             autoStopMinutes =
                 this[AUTO_STOP_MINUTES]?.takeIf { it in AppSettings.AUTO_STOP_OPTIONS }
                     ?: defaults.autoStopMinutes,
-            stopOnLowStorage = this[STOP_ON_LOW_STORAGE] ?: defaults.stopOnLowStorage,
             chooseContent = this[CHOOSE_CONTENT] ?: defaults.chooseContent,
             onboardingSeen = this[ONBOARDING_SEEN] ?: defaults.onboardingSeen,
         )
@@ -58,12 +57,12 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         this[THEME_MODE] = settings.themeMode.name
         this[COUNTDOWN_SECONDS] = settings.countdownSeconds
         this[AUTO_STOP_MINUTES] = settings.autoStopMinutes
-        this[STOP_ON_LOW_STORAGE] = settings.stopOnLowStorage
         this[CHOOSE_CONTENT] = settings.chooseContent
         this[ONBOARDING_SEEN] = settings.onboardingSeen
         this[STORAGE_LOCATION] = settings.storageLocation.name
         remove(LEGACY_RECORDINGS_FOLDER)
         remove(LEGACY_REMEMBER_CHOICES)
+        remove(LEGACY_STOP_ON_LOW_STORAGE)
     }
 
     private inline fun <reified E : Enum<E>> String?.toEnum(): E? =
@@ -83,7 +82,9 @@ class SettingsRepository(private val dataStore: DataStore<Preferences>) {
         /** The folder chosen in older versions, which could be any folder; it is forgotten. */
         private val LEGACY_RECORDINGS_FOLDER = stringPreferencesKey("recordings_folder")
         private val AUTO_STOP_MINUTES = intPreferencesKey("auto_stop_minutes")
-        private val STOP_ON_LOW_STORAGE = booleanPreferencesKey("stop_on_low_storage")
+
+        /** Stopping a recording that is about to fill the storage is not optional anymore. */
+        private val LEGACY_STOP_ON_LOW_STORAGE = booleanPreferencesKey("stop_on_low_storage")
         private val CHOOSE_CONTENT = booleanPreferencesKey("choose_content")
         private val ONBOARDING_SEEN = booleanPreferencesKey("onboarding_seen")
 

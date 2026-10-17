@@ -53,7 +53,6 @@ class AutoStopWatcher(
         return AutoStopPolicy.reasonFor(
             recordedMillis = recordedMillis,
             limitMinutes = current.autoStopMinutes,
-            stopOnLowStorage = current.stopOnLowStorage,
             freeBytes = freeBytes(),
         )
     }

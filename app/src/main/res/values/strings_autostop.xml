@@ -7,8 +7,6 @@
         <item quantity="one">%d minuto</item>
         <item quantity="other">%d minutos</item>
     </plurals>
-    <string name="settings_stop_on_low_storage">Parar quando faltar espaço</string>
-    <string name="settings_stop_on_low_storage_description">Encerra e salva a gravação antes que o armazenamento acabe.</string>
     <string name="auto_stop_time_limit_reached">Gravação encerrada: o tempo limite foi atingido.</string>
     <string name="auto_stop_low_storage">Gravação encerrada: pouco espaço livre.</string>
 </resources>

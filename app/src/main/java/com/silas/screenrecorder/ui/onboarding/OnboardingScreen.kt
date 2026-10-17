@@ -192,9 +192,7 @@ private fun ChoicesPage(
             ChoiceTopic.AutoStop ->
                 AutoStopSection(
                     minutes = settings.autoStopMinutes,
-                    stopOnLowStorage = settings.stopOnLowStorage,
                     onMinutesChange = { minutes -> onSettingsChange { it.copy(autoStopMinutes = minutes) } },
-                    onStopOnLowStorageChange = { value -> onSettingsChange { it.copy(stopOnLowStorage = value) } },
                 )
             ChoiceTopic.Appearance ->
                 AppearanceSection(

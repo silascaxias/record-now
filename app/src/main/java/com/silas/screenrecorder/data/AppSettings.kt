@@ -30,8 +30,6 @@ data class AppSettings(
     val storageLocation: StorageLocation = StorageLocation.Public,
     /** Minutes after which a recording stops by itself; one of [AUTO_STOP_OPTIONS], zero means never. */
     val autoStopMinutes: Int = 0,
-    /** Stops a recording before the device runs out of space. */
-    val stopOnLowStorage: Boolean = true,
     /** Lets the user pick the app or the whole screen in the system consent (Android 14+). */
     val chooseContent: Boolean = false,
     /** Set once the tutorial that explains the floating bubble has been shown. */

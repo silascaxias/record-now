@@ -32,7 +32,6 @@ import com.silas.screenrecorder.data.ThemeMode
 import com.silas.screenrecorder.ui.components.AppCard
 import com.silas.screenrecorder.ui.components.RadioRow
 import com.silas.screenrecorder.ui.components.SectionHeader
-import com.silas.screenrecorder.ui.components.SwitchRow
 
 @Composable
 fun SettingsScreen(
@@ -40,7 +39,6 @@ fun SettingsScreen(
     appVersion: String,
     onCountdownChange: (Int) -> Unit,
     onAutoStopChange: (Int) -> Unit,
-    onStopOnLowStorageChange: (Boolean) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onStorageLocationChange: (StorageLocation) -> Unit,
     onShowTutorial: () -> Unit,
@@ -64,12 +62,7 @@ fun SettingsScreen(
                     onChange = onStorageLocationChange,
                 )
                 CountdownSection(settings.countdownSeconds, onCountdownChange)
-                AutoStopSection(
-                    minutes = settings.autoStopMinutes,
-                    stopOnLowStorage = settings.stopOnLowStorage,
-                    onMinutesChange = onAutoStopChange,
-                    onStopOnLowStorageChange = onStopOnLowStorageChange,
-                )
+                AutoStopSection(settings.autoStopMinutes, onAutoStopChange)
                 AppearanceSection(settings.themeMode, onThemeModeChange)
                 AboutSection(appVersion, onShowTutorial)
             }
@@ -138,9 +131,7 @@ internal fun CountdownSection(
 @Composable
 internal fun AutoStopSection(
     minutes: Int,
-    stopOnLowStorage: Boolean,
     onMinutesChange: (Int) -> Unit,
-    onStopOnLowStorageChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     AppCard(modifier = modifier.fillMaxWidth()) {
@@ -164,12 +155,6 @@ internal fun AutoStopSection(
                     )
                 }
             }
-            SwitchRow(
-                title = stringResource(R.string.settings_stop_on_low_storage),
-                description = stringResource(R.string.settings_stop_on_low_storage_description),
-                checked = stopOnLowStorage,
-                onCheckedChange = onStopOnLowStorageChange,
-            )
         }
     }
 }

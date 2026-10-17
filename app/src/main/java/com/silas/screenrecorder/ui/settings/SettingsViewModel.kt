@@ -26,8 +26,6 @@ class SettingsViewModel(private val repository: SettingsRepository) : ViewModel(
 
     fun onAutoStopChange(minutes: Int) = change { it.copy(autoStopMinutes = minutes) }
 
-    fun onStopOnLowStorageChange(enabled: Boolean) = change { it.copy(stopOnLowStorage = enabled) }
-
     fun onStorageLocationChange(location: StorageLocation) = change { it.copy(storageLocation = location) }
 
     /** Stores a change to any setting; the tutorial uses it to offer all of them. */

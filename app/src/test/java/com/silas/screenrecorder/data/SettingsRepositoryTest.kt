@@ -35,7 +35,6 @@ class SettingsRepositoryTest {
             assertEquals(0, settings.countdownSeconds)
             assertEquals(StorageLocation.Public, settings.storageLocation)
             assertEquals(0, settings.autoStopMinutes)
-            assertEquals(true, settings.stopOnLowStorage)
             assertEquals(false, settings.chooseContent)
             assertEquals(false, settings.onboardingSeen)
         }
@@ -54,7 +53,6 @@ class SettingsRepositoryTest {
                     countdownSeconds = 5,
                     storageLocation = StorageLocation.Private,
                     autoStopMinutes = 30,
-                    stopOnLowStorage = false,
                     chooseContent = true,
                     onboardingSeen = true,
                 )

@@ -10,9 +10,8 @@ class AutoStopPolicyTest {
     private fun reason(
         recordedMillis: Long = 0,
         limitMinutes: Int = 0,
-        stopOnLowStorage: Boolean = true,
         freeBytes: Long? = plenty,
-    ) = AutoStopPolicy.reasonFor(recordedMillis, limitMinutes, stopOnLowStorage, freeBytes)
+    ) = AutoStopPolicy.reasonFor(recordedMillis, limitMinutes, freeBytes)
 
     @Test
     fun `nothing happens with no limit and enough space`() {
@@ -42,11 +41,6 @@ class AutoStopPolicyTest {
     @Test
     fun `exactly the minimum free space is still enough`() {
         assertNull(reason(freeBytes = AutoStopPolicy.MIN_FREE_BYTES))
-    }
-
-    @Test
-    fun `low storage is ignored when the switch is off`() {
-        assertNull(reason(stopOnLowStorage = false, freeBytes = 0))
     }
 
     @Test

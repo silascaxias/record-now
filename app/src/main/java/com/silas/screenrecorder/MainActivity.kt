@@ -13,8 +13,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
@@ -46,12 +51,17 @@ class MainActivity : ComponentActivity() {
         RecordingStarter(this, currentOptions = { viewModel.uiState.value.toRecordingOptions() })
     private var bubbleMode = false
 
-    /** Coming back from the overlay permission screen with the permission granted, the bubble is what the user came for. */
+    /**
+     * Coming back from the overlay permission screen with the permission granted, the bubble is what the user came
+     * for; without it, the Home is what is left.
+     */
     private val overlayPermission =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             if (Settings.canDrawOverlays(this)) {
                 bubbleMode = true
                 openBubble()
+            } else {
+                showHome()
             }
         }
 
@@ -100,7 +110,25 @@ class MainActivity : ComponentActivity() {
             openBubble()
             return
         }
-        if (!intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) requestOverlayPermission()
+        if (intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) {
+            showHome()
+        } else {
+            // The Home waits for the answer, so it never shows up for an instant before the permission screen.
+            showBlank()
+            requestOverlayPermission()
+        }
+    }
+
+    private fun showBlank() {
+        enableEdgeToEdge()
+        setContent {
+            SettingsTheme {
+                Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            }
+        }
+    }
+
+    private fun showHome() {
         enableEdgeToEdge()
         if (needsNotificationPermission()) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         setContent {

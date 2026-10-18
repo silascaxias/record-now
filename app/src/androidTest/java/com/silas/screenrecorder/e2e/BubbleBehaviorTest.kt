@@ -107,7 +107,8 @@ class BubbleBehaviorTest {
         e2e.allowOverlay(false)
 
         robot.openApp()
-        e2e.device.waitForIdle()
+        // The Home waits for the permission screen, so going back before it is up would close the app.
+        assertTrue(robot.awaitPermissionScreen())
         e2e.device.pressBack()
 
         assertTrue(robot.isHomeShown())

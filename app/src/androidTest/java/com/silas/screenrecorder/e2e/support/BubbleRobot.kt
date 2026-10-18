@@ -93,6 +93,10 @@ class BubbleRobot(
         timeoutMs: Long = RECORDING_TIMEOUT_MS,
     ): Boolean = waitUntil(timeoutMs) { RecordingStateHolder.state.value == state }
 
+    /** The app sends the user to the system screen for the overlay permission; wait until it is really there. */
+    fun awaitPermissionScreen(): Boolean =
+        device.wait(Until.hasObject(By.pkg(SETTINGS_PACKAGE)), UI_TIMEOUT_MS)
+
     fun isHomeShown(timeoutMs: Long = UI_TIMEOUT_MS): Boolean =
         device.wait(Until.hasObject(By.text(context.getString(R.string.home_start))), timeoutMs)
 
@@ -160,6 +164,7 @@ class BubbleRobot(
     companion object {
         const val UI_TIMEOUT_MS = 8_000L
         const val RECORDING_TIMEOUT_MS = 20_000L
+        private const val SETTINGS_PACKAGE = "com.android.settings"
         private const val EXPAND_ATTEMPTS = 3
         private const val EXPAND_CHECK_MS = 1_500L
         private const val NOTIFICATION_DEPTH = 6

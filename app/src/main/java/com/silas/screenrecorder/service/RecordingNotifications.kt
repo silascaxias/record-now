@@ -47,6 +47,7 @@ internal class RecordingNotifications(private val context: Context) {
                 .setContentText(context.getString(R.string.notification_text_saving))
                 .setOngoing(true)
                 .setCategory(Notification.CATEGORY_SERVICE)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .build(),
         )
     }
@@ -73,6 +74,7 @@ internal class RecordingNotifications(private val context: Context) {
             .setContentText(context.getString(R.string.notification_text_countdown))
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(
                 Notification.Action.Builder(null as Icon?, context.getString(R.string.action_cancel), cancel).build(),
             )
@@ -120,6 +122,7 @@ internal class RecordingNotifications(private val context: Context) {
             .setContentText(context.getString(R.string.notification_text))
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_SERVICE)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null as Icon?, toggleLabel, toggle).build())
             .addAction(

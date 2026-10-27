@@ -15,9 +15,6 @@ data class RecordingMetadata(val quality: VideoQuality, val audioMode: AudioMode
         private const val KEY_AUDIO = "audio"
         private const val EXTENSION = ".meta"
 
-        /** The name of the removed mode that recorded the microphone and the device audio together. */
-        private const val LEGACY_MIC_AND_DEVICE = "BOTH"
-
         fun fileFor(video: File): File = File(video.parentFile, video.name + EXTENSION)
 
         /** Returns null for anything that is not complete, valid metadata. */
@@ -33,13 +30,7 @@ data class RecordingMetadata(val quality: VideoQuality, val audioMode: AudioMode
                     VideoQuality.entries.firstOrNull { it.name == name }
                 }
             val audio =
-                properties.getProperty(KEY_AUDIO)?.let { name ->
-                    if (name == LEGACY_MIC_AND_DEVICE) {
-                        AudioMode.MIC
-                    } else {
-                        AudioMode.entries.firstOrNull { it.name == name }
-                    }
-                }
+                properties.getProperty(KEY_AUDIO)?.let { name -> AudioMode.entries.firstOrNull { it.name == name } }
             return if (quality != null && audio != null) RecordingMetadata(quality, audio) else null
         }
     }

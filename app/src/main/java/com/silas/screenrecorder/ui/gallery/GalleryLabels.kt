@@ -20,6 +20,7 @@ internal fun AudioMode.galleryLabelRes(): Int =
         AudioMode.NONE -> R.string.audio_none
         AudioMode.MIC -> R.string.gallery_audio_mic
         AudioMode.DEVICE -> R.string.audio_device
+        AudioMode.BOTH -> R.string.audio_both
     }
 
 @DrawableRes

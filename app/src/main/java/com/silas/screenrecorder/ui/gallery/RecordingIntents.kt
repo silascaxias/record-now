@@ -9,11 +9,14 @@ import com.silas.screenrecorder.data.Recording
 import com.silas.screenrecorder.data.RecordingProvider
 import com.silas.screenrecorder.data.contentUri
 
+/** The intent that opens the video in a player of the user's choice. */
+internal fun playIntent(recording: Recording): Intent =
+    Intent(Intent.ACTION_VIEW)
+        .setDataAndType(recording.contentUri(), RecordingProvider.MIME_TYPE)
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
 internal fun Context.playRecording(recording: Recording) {
-    val intent =
-        Intent(Intent.ACTION_VIEW)
-            .setDataAndType(recording.contentUri(), RecordingProvider.MIME_TYPE)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    val intent = playIntent(recording)
     try {
         startActivity(intent)
     } catch (_: ActivityNotFoundException) {

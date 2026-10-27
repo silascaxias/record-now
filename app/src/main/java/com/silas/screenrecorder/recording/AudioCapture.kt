@@ -18,6 +18,9 @@ import android.media.audiofx.AutomaticGainControl
 import android.media.audiofx.NoiseSuppressor
 import android.media.projection.MediaProjection
 import android.os.Build
+import android.util.Log
+import kotlin.math.log10
+import kotlin.math.sqrt
 
 /** The [AudioRecord] with the ring that absorbs its jitter, the [gain] it is played with and its effects. */
 internal class AudioSource(
@@ -83,15 +86,31 @@ internal class PcmRing(private val capacity: Int) {
  * sound smooth, and doing it off the video thread keeps the video smooth.
  */
 internal class AudioCapture private constructor(
-    private val source: AudioSource,
+    private val mic: AudioSource?,
+    private val device: AudioSource?,
     val codec: MediaCodec,
+    private val dump: AecDump?,
     /** Time the first frame is anchored to; it must not include paused time. */
     private val clockMicros: () -> Long,
 ) {
+    /** The device first: its echo reaches the microphone, never the other way around. */
+    private val sources = listOfNotNull(device, mic)
     private val timeline = AudioTimeline(SAMPLE_RATE, FRAME_SAMPLES)
     private val readChunk = ByteArray(READ_CHUNK_BYTES)
-    private val frame = ByteArray(FRAME_BYTES)
+    private val micFrame = ByteArray(FRAME_BYTES)
+    private val deviceFrame = ByteArray(FRAME_BYTES)
+    private val micSamples = ShortArray(FRAME_SAMPLES)
+    private val deviceSamples = ShortArray(FRAME_SAMPLES)
     private val gained = ByteArray(FRAME_BYTES)
+    private var framesSinceLog = 0
+    private var framesDone = 0L
+    private var shortMicFrames = 0
+    private var shortDeviceFrames = 0
+    private var micLevel = 1f
+    private var deviceDuck = 1f
+    private var voiceHeard = false
+    private var micEnergy = 0.0
+    private var deviceEnergy = 0.0
     private var waitingSinceNanos = NOT_WAITING
     private val thread = Thread(::captureLoop, THREAD_NAME)
 
@@ -103,7 +122,7 @@ internal class AudioCapture private constructor(
 
     fun start() {
         codec.start()
-        source.record.startRecording()
+        for (source in sources) source.record.startRecording()
         thread.start()
     }
 
@@ -124,7 +143,8 @@ internal class AudioCapture private constructor(
         runCatching { thread.join(JOIN_TIMEOUT_MS) }
         runCatching { codec.stop() }
         runCatching { codec.release() }
-        source.release()
+        for (source in sources) source.release()
+        dump?.close()
     }
 
     private fun captureLoop() {
@@ -143,7 +163,7 @@ internal class AudioCapture private constructor(
     private fun pump() {
         readSource()
         if (paused) {
-            source.ring.clear()
+            for (source in sources) source.ring.clear()
             return
         }
         var emitted = 0
@@ -151,15 +171,17 @@ internal class AudioCapture private constructor(
     }
 
     private fun readSource() {
-        do {
-            val count = source.record.read(readChunk, 0, readChunk.size, AudioRecord.READ_NON_BLOCKING)
-            if (count > 0) source.ring.write(readChunk, count)
-        } while (count == readChunk.size)
+        for (source in sources) {
+            do {
+                val count = source.record.read(readChunk, 0, readChunk.size, AudioRecord.READ_NON_BLOCKING)
+                if (count > 0) source.ring.write(readChunk, count)
+            } while (count == readChunk.size)
+        }
     }
 
     /** Takes one frame out of the ring and queues it; false if the codec had no room or the ring is still short. */
     private fun emitFrame(): Boolean {
-        if (source.ring.size < FRAME_BYTES && !waitedLongEnough()) return false
+        if (sources.any { it.ring.size < FRAME_BYTES } && !waitedLongEnough()) return false
         val index = codec.dequeueInputBuffer(FRAME_WAIT_US)
         val input = if (index >= 0) codec.getInputBuffer(index) else null
         if (input == null) return false
@@ -176,19 +198,116 @@ internal class AudioCapture private constructor(
         return now - waitingSinceNanos >= READY_GRACE_NANOS
     }
 
-    /** Silence pads a frame that came up short, and the gain of the source is applied to it. */
+    /**
+     * Silence pads a frame that came up short, and the gain of the source is applied to it. With both sources the
+     * microphone is already free of the speaker (the system takes it out, as it knows what the speaker plays), so the
+     * voice is levelled and added to the clean sound of the device.
+     */
     private fun nextFrame(): Int {
-        val size = source.ring.read(frame, FRAME_BYTES)
-        frame.fill(0, size, FRAME_BYTES)
-        PcmMixer.mix(frame, FRAME_BYTES, source.gain, frame, 0, 0f, gained)
+        if (mic != null && device != null) return nextMixedFrame(mic, device)
+        val single = mic ?: device ?: return FRAME_BYTES
+        readFrame(single, micFrame)
+        PcmMixer.mix(micFrame, FRAME_BYTES, single.gain, micFrame, 0, 0f, gained)
         return FRAME_BYTES
     }
 
+    private fun nextMixedFrame(
+        mic: AudioSource,
+        device: AudioSource,
+    ): Int {
+        if (!readFrame(mic, micFrame)) shortMicFrames++
+        if (!readFrame(device, deviceFrame)) shortDeviceFrames++
+        toSamples(micFrame, micSamples)
+        toSamples(deviceFrame, deviceSamples)
+        val level = levelMic(micSamples)
+        PcmMixer.mix(micFrame, FRAME_BYTES, level, deviceFrame, FRAME_BYTES, device.gain * duckDevice(), gained)
+        dump?.frame(micFrame, deviceFrame, gained)
+        framesDone++
+        logLevels()
+        return FRAME_BYTES
+    }
+
+    /**
+     * The microphone has no automatic gain here, so a slow leveler brings the voice to a steady loudness. Under the
+     * gate there is no voice, only what the system left of the speaker, and that is not made louder.
+     */
+    private fun levelMic(samples: ShortArray): Float {
+        var sum = 0.0
+        for (sample in samples) sum += sample.toDouble() * sample
+        val rms = sqrt(sum / samples.size)
+        voiceHeard = rms > LEVEL_GATE_RMS
+        if (voiceHeard) {
+            val wanted = (LEVEL_TARGET_RMS / rms).toFloat().coerceIn(MIN_LEVEL, MAX_LEVEL)
+            micLevel += (wanted - micLevel) * if (wanted < micLevel) LEVEL_ATTACK else LEVEL_RELEASE
+        }
+        return micLevel
+    }
+
+    /** The sound of the device steps back while a voice is heard over it, and comes back slowly after. */
+    private fun duckDevice(): Float {
+        val wanted = if (voiceHeard) DUCK_GAIN else 1f
+        deviceDuck += (wanted - deviceDuck) * if (wanted < deviceDuck) DUCK_ATTACK else DUCK_RELEASE
+        return deviceDuck
+    }
+
+    /** Fills [target] from the ring, padding with silence; false when the ring had less than a whole frame. */
+    private fun readFrame(
+        source: AudioSource,
+        target: ByteArray,
+    ): Boolean {
+        val size = source.ring.read(target, FRAME_BYTES)
+        target.fill(0, size, FRAME_BYTES)
+        return size == FRAME_BYTES
+    }
+
+    private fun toSamples(
+        bytes: ByteArray,
+        samples: ShortArray,
+    ) {
+        for (index in samples.indices) {
+            val high = bytes[index * 2 + 1].toInt() shl Byte.SIZE_BITS
+            samples[index] = (high or (bytes[index * 2].toInt() and 0xFF)).toShort()
+        }
+    }
+
+    private fun toBytes(
+        samples: ShortArray,
+        bytes: ByteArray,
+    ) {
+        for (index in samples.indices) {
+            bytes[index * 2] = samples[index].toByte()
+            bytes[index * 2 + 1] = (samples[index].toInt() shr Byte.SIZE_BITS).toByte()
+        }
+    }
+
+    /** How loud the microphone and the device sound are, every few seconds, to see in the log what is being heard. */
+    private fun logLevels() {
+        micEnergy += energyOf(micSamples)
+        deviceEnergy += energyOf(deviceSamples)
+        if (++framesSinceLog < LOG_EVERY_FRAMES) return
+        val samples = framesSinceLog.toDouble() * FRAME_SAMPLES
+        val micDb = decibels(sqrt(micEnergy / samples))
+        val deviceDb = decibels(sqrt(deviceEnergy / samples))
+        framesSinceLog = 0
+        micEnergy = 0.0
+        deviceEnergy = 0.0
+        Log.d(LOG_TAG, "levels mic=%.1f dBFS device=%.1f dBFS gain=%.1f".format(micDb, deviceDb, micLevel))
+        dump?.note("state", framesDone, "mic=$micDb device=$deviceDb shortMic=$shortMicFrames shortDevice=$shortDeviceFrames")
+    }
+
+    private fun energyOf(samples: ShortArray): Double {
+        var sum = 0.0
+        for (sample in samples) sum += sample.toDouble() * sample
+        return sum
+    }
+
+    private fun decibels(rms: Double) = if (rms <= 0.0) -99.0 else 20 * log10(rms / Short.MAX_VALUE)
+
     private fun closeStream() {
-        runCatching { source.record.stop() }
+        for (source in sources) runCatching { source.record.stop() }
         runCatching {
             readSource()
-            if (source.ring.size > 0) emitFrame()
+            if (sources.any { it.ring.size > 0 }) emitFrame()
         }
         runCatching { queueEndOfStream() }
     }
@@ -223,7 +342,20 @@ internal class AudioCapture private constructor(
         private const val NOT_WAITING = -1L
         private const val READY_GRACE_NANOS = 60_000_000L
         private const val THREAD_NAME = "record-now-audio"
+        private const val LEVEL_TARGET_RMS = 5_000.0
+        private const val LEVEL_GATE_RMS = 1_200.0
+        private const val MIN_LEVEL = 1f
+        private const val MAX_LEVEL = 8f
+        private const val LEVEL_ATTACK = 0.3f
+        private const val LEVEL_RELEASE = 0.02f
+        private const val DUCK_GAIN = 0.45f
+        private const val DUCK_ATTACK = 0.3f
+        private const val DUCK_RELEASE = 0.03f
+        private const val LOG_TAG = "AudioCapture"
+        private const val LOG_EVERY_FRAMES = 250
+        private const val MILLIS_PER_SECOND = 1_000
         private const val MIC_GAIN = 2.5f
+
         private const val DEVICE_GAIN = 1f
 
         /** About 200 ms of mono 16-bit PCM. */
@@ -249,30 +381,36 @@ internal class AudioCapture private constructor(
                     .setChannelMask(channelMask)
                     .build()
 
-            val source =
-                if (mode == AudioMode.MIC) {
-                    buildMicSource(pcm, bufferSize)
-                } else {
+            val device =
+                if (mode == AudioMode.DEVICE || mode == AudioMode.BOTH) {
                     buildPlaybackSource(projection, pcm, bufferSize)
+                } else {
+                    null
                 }
+            var mic: AudioSource? = null
             try {
-                if (source.record.state != AudioRecord.STATE_INITIALIZED) {
+                if (mode == AudioMode.MIC || mode == AudioMode.BOTH) mic = buildMicSource(pcm, bufferSize, mixed = mode == AudioMode.BOTH)
+                if (listOfNotNull(device, mic).any { it.record.state != AudioRecord.STATE_INITIALIZED }) {
                     throw RecordingException.AudioCaptureUnavailable()
                 }
-                return AudioCapture(source, createAacEncoder(), clockMicros)
+                val dump = if (mode == AudioMode.BOTH) AecDump.openIfEnabled(context) else null
+                return AudioCapture(mic, device, createAacEncoder(), dump, clockMicros)
             } catch (error: Throwable) {
-                source.release()
+                mic?.release()
+                device?.release()
                 throw error
             }
         }
 
         /**
-         * The communication source is tuned for voice, so the system tries to cancel the speaker, quiet the noise
-         * and level the voice with its own effects; plain MIC is the fallback.
+         * The communication source is tuned for voice, so the system takes the speaker out of the microphone (it knows
+         * what the speaker plays), quiets the noise and levels the voice with its own effects; plain MIC is the
+         * fallback. When the microphone is [mixed] with the device sound the leveling is left to [levelMic].
          */
         private fun buildMicSource(
             pcm: AudioFormat,
             bufferSize: Int,
+            mixed: Boolean = false,
         ): AudioSource {
             val preferred =
                 runCatching { buildMicRecord(MediaRecorder.AudioSource.VOICE_COMMUNICATION, pcm, bufferSize) }
@@ -284,14 +422,21 @@ internal class AudioCapture private constructor(
                     preferred?.release()
                     buildMicRecord(MediaRecorder.AudioSource.MIC, pcm, bufferSize)
                 }
-            return AudioSource(record, MIC_GAIN, voiceEffects(record.audioSessionId))
+            return AudioSource(
+                record,
+                if (mixed) 1f else MIC_GAIN,
+                voiceEffects(record.audioSessionId, automaticGain = !mixed),
+            )
         }
 
-        private fun voiceEffects(sessionId: Int): List<AudioEffect> =
+        private fun voiceEffects(
+            sessionId: Int,
+            automaticGain: Boolean,
+        ): List<AudioEffect> =
             listOfNotNull(
                 effect(AcousticEchoCanceler.isAvailable()) { AcousticEchoCanceler.create(sessionId) },
                 effect(NoiseSuppressor.isAvailable()) { NoiseSuppressor.create(sessionId) },
-                effect(AutomaticGainControl.isAvailable()) { AutomaticGainControl.create(sessionId) },
+                effect(automaticGain && AutomaticGainControl.isAvailable()) { AutomaticGainControl.create(sessionId) },
             )
 
         private fun effect(

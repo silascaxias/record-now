@@ -39,7 +39,6 @@ import java.io.File
 class ScreenRecordService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val notifications by lazy { RecordingNotifications(this) }
-    private val resultNotification by lazy { RecordingResultNotification(this) }
     private val recordings by lazy { RecordingsRepository.create(this) }
 
     private val settings by lazy { SettingsRepository.create(this) }
@@ -54,6 +53,7 @@ class ScreenRecordService : Service() {
     }
 
     private val headphoneGuard by lazy { HeadphoneGuard(this, onSpeaker = ::stopBecauseHeadphonesCameOff) }
+    private val volumeLimiter by lazy { VolumeLimiter(this) }
 
     private var engine: RecorderEngine? = null
 
@@ -176,6 +176,7 @@ class ScreenRecordService : Service() {
             notifications.update(paused = false)
             autoStop.start()
             if (request.audioMode == AudioMode.MIC) headphoneGuard.start()
+            if (request.audioMode == AudioMode.MIC || request.audioMode == AudioMode.BOTH) volumeLimiter.start()
             encodeInBackground(recorder, output, RecordingMetadata(request.quality, request.audioMode))
         } catch (error: Throwable) {
             recorder.abortStart()
@@ -278,6 +279,7 @@ class ScreenRecordService : Service() {
         engine = null
         autoStop.stop()
         headphoneGuard.stop()
+        volumeLimiter.stop()
         if (error != null || !output.exists() || output.length() == 0L) {
             discard(output)
             val message =
@@ -305,7 +307,8 @@ class ScreenRecordService : Service() {
     }
 
     /**
-     * A stored recording is announced in a notification that offers to delete it; when the notifications are off a
+     * A stored recording is announced in a card over the screen; without the permission to draw there, in a
+     * notification that offers to delete it; when the notifications are off a
      * toast does the job, so the user always learns the outcome.
      */
     private fun finish(
@@ -313,10 +316,24 @@ class ScreenRecordService : Service() {
         savedName: String? = null,
     ) {
         RecordingStateHolder.update(RecordingState.Idle)
-        val announced = savedName != null && resultNotification.post(savedName, message)
-        if (!announced) Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        if (savedName != null && Settings.canDrawOverlays(this)) {
+            val app = applicationContext
+            RecordingResultCard.show(app, savedName) { announce(app, savedName, message) }
+        } else {
+            announce(applicationContext, savedName, message)
+        }
         removeForeground()
         stopSelf()
+    }
+
+    /** The notification that offers to delete a stored recording, or a toast when it cannot be shown. */
+    private fun announce(
+        context: Context,
+        savedName: String?,
+        message: String,
+    ) {
+        val announced = savedName != null && RecordingResultNotification(context).post(savedName, message)
+        if (!announced) Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
     /** Removes a recording that failed; its metadata is only written when it is stored. */
@@ -351,6 +368,7 @@ class ScreenRecordService : Service() {
     override fun onDestroy() {
         autoStop.stop()
         headphoneGuard.stop()
+        volumeLimiter.stop()
         engine?.requestStop()
         countdownOverlay?.hide()
         pendingProjection?.stop()

@@ -50,6 +50,8 @@ class MainActivity : ComponentActivity() {
     private val starter =
         RecordingStarter(this, currentOptions = { viewModel.uiState.value.toRecordingOptions() })
     private var bubbleMode = false
+    private var openedFromBubble = false
+    private var navigatingInside = false
 
     /**
      * Coming back from the overlay permission screen with the permission granted, the bubble is what the user came
@@ -72,6 +74,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        openedFromBubble = intent.getBooleanExtra(EXTRA_SHOW_HOME, false)
         if (intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) {
             launchNormally()
             return
@@ -141,10 +144,13 @@ class MainActivity : ComponentActivity() {
                     onAudioModeChange = viewModel::onAudioModeChange,
                     onOverlayChange = viewModel::onOverlayChange,
                     onChooseContentChange = viewModel::onChooseContentChange,
-                    onStart = starter::start,
+                    onStart = {
+                        navigatingInside = true
+                        starter.start()
+                    },
                     onStop = starter::stop,
-                    onOpenGallery = { startActivity(Intent(this, GalleryActivity::class.java)) },
-                    onOpenSettings = { startActivity(Intent(this, SettingsActivity::class.java)) },
+                    onOpenGallery = { openInside(GalleryActivity::class.java) },
+                    onOpenSettings = { openInside(SettingsActivity::class.java) },
                 )
             }
         }
@@ -154,8 +160,25 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        openedFromBubble = intent.getBooleanExtra(EXTRA_SHOW_HOME, false)
         bubbleMode = wantsBubble()
         if (bubbleMode) openBubble()
+    }
+
+    private fun openInside(target: Class<*>) {
+        navigatingInside = true
+        startActivity(Intent(this, target))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        navigatingInside = false
+    }
+
+    /** The Home the bubble opened is not an app of its own: leaving it destroys it and drops it from the recents. */
+    override fun onStop() {
+        super.onStop()
+        if (openedFromBubble && !navigatingInside && !isChangingConfigurations) finishAndRemoveTask()
     }
 
     private fun wantsBubble() = !intent.getBooleanExtra(EXTRA_SHOW_HOME, false) && Settings.canDrawOverlays(this)
@@ -188,6 +211,6 @@ class MainActivity : ComponentActivity() {
         fun homeIntent(context: Context): Intent =
             Intent(context, MainActivity::class.java)
                 .putExtra(EXTRA_SHOW_HOME, true)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
     }
 }

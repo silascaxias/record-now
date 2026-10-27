@@ -33,6 +33,8 @@
     <string name="audio_mic_description">Graba el audio del micrófono. Requiere auriculares para que el sonido de la app no entre en la grabación.</string>
     <string name="audio_device">Audio del dispositivo</string>
     <string name="audio_device_description">Graba el sonido del dispositivo (juegos, videos, etc.).</string>
+    <string name="audio_both">Dispositivo + micrófono</string>
+    <string name="audio_both_description">Graba el sonido del dispositivo y tu voz. El eco del altavoz se elimina, así que no hacen falta auriculares.</string>
     <string name="card_expanded">Expandido</string>
     <string name="card_collapsed">Contraído</string>
     <string name="card_expand_action">Expandir</string>

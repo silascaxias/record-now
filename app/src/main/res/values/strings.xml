@@ -33,6 +33,8 @@
     <string name="audio_mic_description">Grava o áudio do microfone. Exige fone, para o som do app não entrar na gravação.</string>
     <string name="audio_device">Áudio do dispositivo</string>
     <string name="audio_device_description">Grava o som do dispositivo (jogos, vídeos, etc).</string>
+    <string name="audio_both">Dispositivo + microfone</string>
+    <string name="audio_both_description">Grava o som do dispositivo e a sua voz. O eco do alto-falante é removido, então não precisa de fone.</string>
     <string name="card_expanded">Expandido</string>
     <string name="card_collapsed">Recolhido</string>
     <string name="card_expand_action">Expandir</string>

@@ -33,6 +33,8 @@
     <string name="audio_mic_description">Records microphone audio. Needs headphones so the sound of the app does not get into the recording.</string>
     <string name="audio_device">Device audio</string>
     <string name="audio_device_description">Records the sound from your device (games, videos, etc.).</string>
+    <string name="audio_both">Device + microphone</string>
+    <string name="audio_both_description">Records the device sound and your voice. The speaker echo is removed, so no headphones are needed.</string>
     <string name="card_expanded">Expanded</string>
     <string name="card_collapsed">Collapsed</string>
     <string name="card_expand_action">Expand</string>

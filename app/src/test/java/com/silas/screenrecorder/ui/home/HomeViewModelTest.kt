@@ -63,7 +63,7 @@ class HomeViewModelTest {
         runTest(mainRule.dispatcher) {
             viewModel(deviceAudioSupported = true).uiState.test {
                 assertEquals(
-                    listOf(AudioMode.NONE, AudioMode.MIC, AudioMode.DEVICE),
+                    listOf(AudioMode.NONE, AudioMode.MIC, AudioMode.DEVICE, AudioMode.BOTH),
                     awaitItem().audioModes,
                 )
             }

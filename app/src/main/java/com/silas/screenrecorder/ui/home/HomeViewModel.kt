@@ -105,5 +105,8 @@ fun availableAudioModes(deviceAudioSupported: Boolean): List<AudioMode> =
     buildList {
         add(AudioMode.NONE)
         add(AudioMode.MIC)
-        if (deviceAudioSupported) add(AudioMode.DEVICE)
+        if (deviceAudioSupported) {
+            add(AudioMode.DEVICE)
+            add(AudioMode.BOTH)
+        }
     }

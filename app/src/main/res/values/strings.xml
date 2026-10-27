@@ -122,6 +122,8 @@
     <string name="notification_text_countdown">Toque em Cancelar para desistir.</string>
     <string name="action_stop">Parar</string>
     <string name="action_delete">Deletar</string>
+    <string name="result_card_view">Visualizar</string>
+    <string name="result_card_close">Fechar</string>
     <string name="notification_result_title">Gravação salva</string>
     <string name="notification_result_channel_name">Gravações salvas</string>
     <string name="notification_result_channel_description">Aviso de que uma gravação foi salva, com a opção de deletar</string>

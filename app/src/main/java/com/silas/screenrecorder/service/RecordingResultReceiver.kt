@@ -24,7 +24,7 @@ class RecordingResultReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {
-                val deleted = delete(appContext, name)
+                val deleted = deleteRecordingByName(appContext, name)
                 appContext.getSystemService(NotificationManager::class.java).cancel(notificationId)
                 val message = if (deleted) R.string.toast_recording_deleted else R.string.toast_delete_failed
                 Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
@@ -34,14 +34,6 @@ class RecordingResultReceiver : BroadcastReceiver() {
         }
     }
 
-    private suspend fun delete(
-        context: Context,
-        name: String,
-    ): Boolean {
-        val repository = RecordingsRepository.create(context)
-        val recording = runCatching { repository.list() }.getOrNull()?.firstOrNull { it.name == name }
-        return recording != null && repository.delete(recording)
-    }
 
     companion object {
         private const val ACTION_DELETE = "com.silas.screenrecorder.DELETE_RECORDING"
@@ -58,4 +50,14 @@ class RecordingResultReceiver : BroadcastReceiver() {
                 .putExtra(EXTRA_NAME, name)
                 .putExtra(EXTRA_NOTIFICATION_ID, notificationId)
     }
+}
+
+/** Deletes the recording with this [name] wherever it is stored; false when it is gone or could not be deleted. */
+internal suspend fun deleteRecordingByName(
+    context: Context,
+    name: String,
+): Boolean {
+    val repository = RecordingsRepository.create(context)
+    val recording = runCatching { repository.list() }.getOrNull()?.firstOrNull { it.name == name }
+    return recording != null && repository.delete(recording)
 }

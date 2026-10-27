@@ -122,6 +122,8 @@
     <string name="notification_text_countdown">Tap Cancel to back out.</string>
     <string name="action_stop">Stop</string>
     <string name="action_delete">Delete</string>
+    <string name="result_card_view">View</string>
+    <string name="result_card_close">Close</string>
     <string name="notification_result_title">Recording saved</string>
     <string name="notification_result_channel_name">Saved recordings</string>
     <string name="notification_result_channel_description">Tells you a recording was saved, with the option to delete it</string>

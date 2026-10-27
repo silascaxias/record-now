@@ -16,6 +16,8 @@ certificados, credenciais ou identidade do aplicativo analisado.
   excluir uma janela da gravação de tela cheia, então esse botão **aparece no vídeo**.
 - Galeria local com miniaturas, busca e ordenação, para reproduzir, compartilhar e apagar gravações.
 - Contagem regressiva opcional (3 ou 5 segundos) antes de começar; ela não entra no vídeo.
+- Ao gravar com microfone, o volume de mídia fica limitado a 40%; o volume anterior volta ao terminar. Aparelhos com volume absoluto por Bluetooth podem ignorar o limite.
+- Ao terminar, um cartão no meio da tela mostra uma imagem do vídeo com Deletar, Visualizar e fechar; sem a permissão de sobreposição, o aviso continua sendo uma notificação.
 - Configurações: pasta das gravações, lembrar as últimas escolhas e tema (sistema, claro ou escuro).
 
 ## Compilar

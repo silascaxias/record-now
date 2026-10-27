@@ -25,6 +25,7 @@ fun interface PreviewSource {
 class RecordingPreviewLoader(
     context: Context,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val thumbnailWidthPx: Int = THUMBNAIL_WIDTH_PX,
 ) : PreviewSource {
     private val appContext = context.applicationContext
     private val permits = Semaphore(MAX_PARALLEL_DECODES)
@@ -60,7 +61,7 @@ class RecordingPreviewLoader(
                     ?.toLongOrNull() ?: 0L
             val frameTimeUs = minOf(FRAME_TIME_US, duration * 1_000 / 2)
             val frame = retriever.getFrameAtTime(frameTimeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
-            RecordingPreview(duration, frame?.scaledToWidth(THUMBNAIL_WIDTH_PX))
+            RecordingPreview(duration, frame?.scaledToWidth(thumbnailWidthPx))
         } catch (_: RuntimeException) {
             null
         } finally {

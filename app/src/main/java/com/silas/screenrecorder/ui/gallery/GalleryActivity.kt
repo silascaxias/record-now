@@ -40,6 +40,7 @@ class GalleryActivity : ComponentActivity() {
                     onPlay = ::playRecording,
                     onTrim = ::trimRecording,
                     onShare = ::shareRecording,
+                    onSendToPhotos = ::sendToGooglePhotos,
                     onDelete = viewModel::delete,
                     onToggleSelection = { viewModel.onToggleSelection(it.name) },
                     onSelectAll = viewModel::onSelectAll,

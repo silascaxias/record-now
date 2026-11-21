@@ -21,6 +21,7 @@ import com.silas.screenrecorder.data.Recording
 import com.silas.screenrecorder.data.RecordingPreviewLoader
 import com.silas.screenrecorder.data.RecordingsRepository
 import com.silas.screenrecorder.ui.gallery.playIntent
+import com.silas.screenrecorder.ui.gallery.sendToGooglePhotos
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -119,15 +120,24 @@ internal object RecordingResultCard {
                 }
                 close()
             }
+        val photos =
+            actionButton(context, R.string.photos_send_short, Color.WHITE) {
+                Toast.makeText(context, R.string.toast_photos_active_account, Toast.LENGTH_SHORT).show()
+                context.sendToGooglePhotos(listOf(recording))
+                close()
+            }
         val actions =
             LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
-                addView(delete, LinearLayout.LayoutParams(0, dp(ACTION_HEIGHT_DP), 1f))
-                addView(
-                    View(context).apply { setBackgroundColor(DIVIDER) },
-                    LinearLayout.LayoutParams(dp(1), dp(ACTION_HEIGHT_DP)),
-                )
-                addView(view, LinearLayout.LayoutParams(0, dp(ACTION_HEIGHT_DP), 1f))
+                for ((index, button) in listOf(delete, photos, view).withIndex()) {
+                    if (index > 0) {
+                        addView(
+                            View(context).apply { setBackgroundColor(DIVIDER) },
+                            LinearLayout.LayoutParams(dp(1), dp(ACTION_HEIGHT_DP)),
+                        )
+                    }
+                    addView(button, LinearLayout.LayoutParams(0, dp(ACTION_HEIGHT_DP), 1f))
+                }
             }
 
         val card =
@@ -189,7 +199,7 @@ internal object RecordingResultCard {
     private const val CLOSE_SIZE_DP = 36
     private const val ACTION_HEIGHT_DP = 56
     private const val CORNER_DP = 20
-    private const val ACTION_TEXT_SP = 16f
+    private const val ACTION_TEXT_SP = 14f
     private const val DIM_AMOUNT = 0.5f
     private const val THUMBNAIL_WIDTH_PX = 900
     private const val THUMBNAIL_TIMEOUT_MS = 3_000L

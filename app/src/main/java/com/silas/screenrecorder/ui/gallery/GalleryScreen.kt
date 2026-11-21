@@ -79,6 +79,7 @@ fun GalleryScreen(
     onPlay: (Recording) -> Unit,
     onTrim: (Recording) -> Unit,
     onShare: (Recording) -> Unit,
+    onSendToPhotos: (List<Recording>) -> Unit,
     onDelete: (Recording) -> Unit,
     onToggleSelection: (Recording) -> Unit,
     onSelectAll: () -> Unit,
@@ -97,6 +98,11 @@ fun GalleryScreen(
     var confirmDeleteFor by rememberSaveable { mutableStateOf<String?>(null) }
     var searching by rememberSaveable { mutableStateOf(state.query.isNotEmpty()) }
     var confirmDeleteSelected by rememberSaveable { mutableStateOf(false) }
+    // Names waiting behind the one-time note about which Google Photos account receives the upload.
+    var photosHintFor by rememberSaveable { mutableStateOf<ArrayList<String>?>(null) }
+    val sendToPhotos: (List<Recording>) -> Unit = { recordings ->
+        if (context.photosHintSeen()) onSendToPhotos(recordings) else photosHintFor = ArrayList(recordings.map { it.name })
+    }
 
     BackHandler(enabled = state.isSelecting, onBack = onClearSelection)
 
@@ -119,6 +125,7 @@ fun GalleryScreen(
                     onClose = onClearSelection,
                     onSelectAll = onSelectAll,
                     onShare = onShareSelected,
+                    onSendToPhotos = { sendToPhotos(state.recordings.filter { it.name in state.selected }) },
                     onDelete = { confirmDeleteSelected = true },
                 )
             } else {
@@ -159,6 +166,7 @@ fun GalleryScreen(
                         onPlay = { onPlay(recording) },
                         onTrim = { onTrim(recording) },
                         onShare = { onShare(recording) },
+                        onSendToPhotos = { sendToPhotos(listOf(recording)) },
                         onDelete = { confirmDeleteFor = recording.name },
                         onSelect = { onToggleSelection(recording) },
                     )
@@ -168,6 +176,27 @@ fun GalleryScreen(
                 }
             }
         }
+    }
+
+    photosHintFor?.let { names ->
+        AlertDialog(
+            onDismissRequest = { photosHintFor = null },
+            title = { Text(stringResource(R.string.photos_hint_title)) },
+            text = { Text(stringResource(R.string.photos_hint_message)) },
+            dismissButton = {
+                TextButton(onClick = {
+                    photosHintFor = null
+                    context.openGooglePhotos()
+                }) { Text(stringResource(R.string.photos_hint_open)) }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    photosHintFor = null
+                    context.markPhotosHintSeen()
+                    onSendToPhotos(state.recordings.filter { it.name in names })
+                }) { Text(stringResource(R.string.photos_hint_continue)) }
+            },
+        )
     }
 
     if (confirmDeleteSelected && state.isSelecting) {
@@ -307,6 +336,7 @@ private fun SelectionTopBar(
     onClose: () -> Unit,
     onSelectAll: () -> Unit,
     onShare: () -> Unit,
+    onSendToPhotos: () -> Unit,
     onDelete: () -> Unit,
 ) {
     Row(
@@ -325,6 +355,9 @@ private fun SelectionTopBar(
         TextButton(onClick = onSelectAll) { Text(stringResource(R.string.gallery_select_all)) }
         IconButton(onClick = onShare) {
             Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.gallery_share))
+        }
+        IconButton(onClick = onSendToPhotos) {
+            Icon(painterResource(R.drawable.ic_cloud_upload), contentDescription = stringResource(R.string.photos_send))
         }
         IconButton(onClick = onDelete) {
             Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.gallery_delete))
@@ -374,6 +407,7 @@ private fun RecordingCard(
     onPlay: () -> Unit,
     onTrim: () -> Unit,
     onShare: () -> Unit,
+    onSendToPhotos: () -> Unit,
     onDelete: () -> Unit,
     onSelect: () -> Unit,
 ) {
@@ -406,6 +440,7 @@ private fun RecordingCard(
                         onPlay = onPlay,
                         onTrim = onTrim,
                         onShare = onShare,
+                        onSendToPhotos = onSendToPhotos,
                         onDelete = onDelete,
                         onSelect = onSelect,
                     )
@@ -535,6 +570,7 @@ private fun ItemMenu(
     onPlay: () -> Unit,
     onTrim: () -> Unit,
     onShare: () -> Unit,
+    onSendToPhotos: () -> Unit,
     onDelete: () -> Unit,
     onSelect: () -> Unit,
 ) {
@@ -563,6 +599,13 @@ private fun ItemMenu(
                 onClick = {
                     expanded = false
                     onShare()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.photos_send)) },
+                onClick = {
+                    expanded = false
+                    onSendToPhotos()
                 },
             )
             DropdownMenuItem(

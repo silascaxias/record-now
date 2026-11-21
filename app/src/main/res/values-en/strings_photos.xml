@@ -1,0 +1,10 @@
+<resources>
+    <string name="photos_send">Send to Google Photos</string>
+    <string name="photos_send_short">Google Photos</string>
+    <string name="photos_hint_title">Send to Google Photos</string>
+    <string name="photos_hint_message">The video goes to the account that is active in the Google Photos app. If you use more than one account, check the avatar in Google Photos before sending.</string>
+    <string name="photos_hint_continue">Send</string>
+    <string name="photos_hint_open">Open Google Photos</string>
+    <string name="toast_photos_active_account">Sending to the active Google Photos account</string>
+    <string name="toast_photos_missing">The Google Photos app is not installed.</string>
+</resources>
